@@ -29,7 +29,8 @@ Setiap tahap/generasi dibedakan warnanya (Kepala cokelat-emas, Generasi 1
 hijau, 2 biru, 3 ungu, 4 merah muda, 5+ teal) pada lencana NIS, garis
 kiri, dan latar kartu, lengkap dengan legenda warna. Tiap anggota (dan
 kepala silsilah) punya tombol **+** untuk menambah anak (NIS berikutnya
-otomatis) atau melengkapi/mengubah data yang belum terdata. Tambahan itu
+otomatis) atau melengkapi/mengubah data yang belum terdata, termasuk
+**tanggal lahir** (boleh kosong; tampil di kartu bila diisi). Tambahan itu
 tersimpan di perangkat pengisi saja (localStorage), tidak mengubah
 spreadsheet dan tidak terlihat pengguna lain — untuk permanen bagi semua,
 perbarui spreadsheet-nya.

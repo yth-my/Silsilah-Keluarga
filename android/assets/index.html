@@ -86,8 +86,8 @@ dialog#form-anggota::backdrop{background:rgba(0,0,0,.45)}
 dialog#form-anggota h2{margin:0 0 4px;font-size:18px}
 dialog#form-anggota .ket{color:var(--redup);font-size:13px;line-height:1.55;margin:0 0 12px}
 dialog#form-anggota label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}
-dialog#form-anggota input[type=text]{width:100%;height:46px;padding:10px 12px;border:1.5px solid var(--garis);border-radius:11px;font-size:16px;background:var(--bg);color:var(--teks);outline:none}
-dialog#form-anggota input[type=text]:focus{border-color:var(--emas)}
+dialog#form-anggota input[type=text],dialog#form-anggota input[type=date]{width:100%;height:46px;padding:10px 12px;border:1.5px solid var(--garis);border-radius:11px;font-size:16px;background:var(--bg);color:var(--teks);outline:none;color-scheme:light dark}
+dialog#form-anggota input[type=text]:focus,dialog#form-anggota input[type=date]:focus{border-color:var(--emas)}
 .mode{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mode label{margin:0;border:1.5px solid var(--garis);border-radius:11px;padding:10px;cursor:pointer;font-weight:600}
 .mode input{accent-color:var(--hijau2)}
@@ -126,6 +126,8 @@ footer{text-align:center;color:var(--redup);font-size:12.5px;padding:6px 16px 26
 <input type="text" id="form-nama" autocomplete="off" placeholder="Nama anggota">
 <label for="form-pasangan">Menikah dengan / bin / binti (boleh kosong)</label>
 <input type="text" id="form-pasangan" autocomplete="off" placeholder="Nama pasangan / ayah">
+<label for="form-tanggal-lahir">Tanggal lahir (boleh kosong)</label>
+<input type="date" id="form-tanggal-lahir" autocomplete="off">
 <p class="ket" style="margin-top:12px">Tersimpan di <b>perangkat ini saja</b> — tidak mengubah spreadsheet dan tidak terlihat pengguna lain. Untuk permanen bagi semua, sampaikan datanya untuk diperbarui di spreadsheet.</p>
 <div class="form-tombol"><button type="button" class="btn-batal" id="form-batal">Batal</button>
 <button type="button" class="btn-simpan" id="form-simpan">Simpan</button></div>
@@ -138,7 +140,7 @@ let LOKAL={mukhtar:{tambah:[],ubah:{}},syujai:{tambah:[],ubah:{}}};
 try{const t=JSON.parse(localStorage.getItem(KUNCI_LOKAL)||"null");if(t)for(const k of["mukhtar","syujai"])if(t[k])LOKAL[k]={tambah:t[k].tambah||[],ubah:t[k].ubah||{}}}catch(e){}
 const urutNIS=(a,b)=>{const x=a.nis.split(".").map(Number),y=b.nis.split(".").map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 for(const k of["mukhtar","syujai"]){
- DATA[k].forEach(p=>{const u=LOKAL[k].ubah[p.nis];if(u){p.nama=u.nama;p.pasangan=u.pasangan;p.lokal=true}});
+ DATA[k].forEach(p=>{const u=LOKAL[k].ubah[p.nis];if(u){p.nama=u.nama;p.pasangan=u.pasangan;p.tanggalLahir=u.tanggalLahir||"";p.lokal=true}});
  LOKAL[k].tambah.forEach(p=>DATA[k].push({...p,lokal:true}));
  DATA[k].sort(urutNIS);
 }
@@ -152,11 +154,14 @@ const $=id=>document.getElementById(id);
 const aman=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dalam=nis=>nis.split(".").length-2;
 const generasi=nis=>Math.min(nis.split(".").length-1,5);
+const BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+function formatTanggal(t){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t||"");return m?`${+m[3]} ${BULAN[+m[2]-1]} ${m[1]}`:""}
 function kartu(p){
  const belum=p.nama.startsWith("(");
  return `<div class="anggota g${generasi(p.nis)}" id="a-${aktif}-${p.nis.replaceAll(".","-")}" data-nis="${p.nis}" style="--dalam:${dalam(p.nis)}">
  <button type="button" class="tambah" data-tambah="${p.nis}" title="Tambah anak / lengkapi data ${aman(p.nama)}" aria-label="Tambah anak atau lengkapi data ${aman(p.nama)}">+</button>
  <span class="nis">${p.nis}</span><span class="nama${belum?" belum":""}">${aman(p.nama)}</span>${p.lokal?'<span class="lencana-lokal">di perangkat ini</span>':""}
+ ${p.tanggalLahir?`<div class="pasangan">🎂 Lahir: ${formatTanggal(p.tanggalLahir)}</div>`:""}
  ${p.pasangan?`<div class="pasangan">Menikah dengan / bin / binti: ${aman(p.pasangan)}</div>`:""}</div>`;
 }
 function tampil(){
@@ -252,27 +257,27 @@ function bukaForm(nis){
    :`${p.nama} (NIS ${nis}). Tambah anaknya (NIS ${nisAnakBaru(nis)}) atau lengkapi/ubah data anggota ini.`;
  $("form-mode").style.display=kepala?"none":"grid";
  document.querySelector('input[name=mode][value=anak]').checked=true;
- $("form-nama").value="";$("form-pasangan").value="";
+ $("form-nama").value="";$("form-pasangan").value="";$("form-tanggal-lahir").value="";
  $("form-anggota").showModal();$("form-nama").focus();
 }
 document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>{
  const p=DATA[aktif].find(x=>x.nis===formNIS);
- if(r.value==="lengkapi"&&p){$("form-nama").value=p.nama.startsWith("(")?"":p.nama;$("form-pasangan").value=p.pasangan||""}
- else{$("form-nama").value="";$("form-pasangan").value=""}
+ if(r.value==="lengkapi"&&p){$("form-nama").value=p.nama.startsWith("(")?"":p.nama;$("form-pasangan").value=p.pasangan||"";$("form-tanggal-lahir").value=p.tanggalLahir||""}
+ else{$("form-nama").value="";$("form-pasangan").value="";$("form-tanggal-lahir").value=""}
 });
 $("form-batal").onclick=()=>$("form-anggota").close();
 $("form-simpan").onclick=()=>{
- const nama=$("form-nama").value.trim(),pasangan=$("form-pasangan").value.trim();
+ const nama=$("form-nama").value.trim(),pasangan=$("form-pasangan").value.trim(),tanggalLahir=$("form-tanggal-lahir").value;
  if(!nama){$("form-nama").focus();return}
  const mode=document.querySelector('input[name=mode]:checked').value;
  const p=DATA[aktif].find(x=>x.nis===formNIS);
  if(mode==="lengkapi"&&p){
-   LOKAL[aktif].ubah[formNIS]={nama,pasangan};
+   LOKAL[aktif].ubah[formNIS]={nama,pasangan,tanggalLahir};
    const t=LOKAL[aktif].tambah.find(x=>x.nis===formNIS);
-   if(t){t.nama=nama;t.pasangan=pasangan;delete LOKAL[aktif].ubah[formNIS]}
-   p.nama=nama;p.pasangan=pasangan;p.lokal=true;
+   if(t){t.nama=nama;t.pasangan=pasangan;t.tanggalLahir=tanggalLahir;delete LOKAL[aktif].ubah[formNIS]}
+   p.nama=nama;p.pasangan=pasangan;p.tanggalLahir=tanggalLahir;p.lokal=true;
  }else{
-   const baru={nis:nisAnakBaru(formNIS),nama,pasangan};
+   const baru={nis:nisAnakBaru(formNIS),nama,pasangan,tanggalLahir};
    LOKAL[aktif].tambah.push(baru);DATA[aktif].push({...baru,lokal:true});DATA[aktif].sort(urutNIS);
  }
  simpanLokal();$("form-anggota").close();
