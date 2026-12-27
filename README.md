@@ -4,7 +4,7 @@ Silsilah keluarga besar Tanjungsari Timur, Subang, dalam bentuk halaman web
 yang rapi dibuka di HP — dan proyek Android yang siap di-build menjadi APK
 offline (build-nya nanti, atas permintaan Kang).
 
-Ada **2 menu** di bagian atas halaman, pengguna memilih ingin melihat:
+Tampilan awal adalah **menu pilihan** — pengguna memilih dulu ingin melihat silsilah yang mana, lalu isinya tampil dengan urutan persis seperti baris pada file spreadsheet:
 
 - **Silsilah H. Mukhtar** — Raitam (H. Mukhtar) bin Arsim & Hj. Hapsyah,
   89 anggota terdata (83 bernama, 6 NIS belum terdata namanya) dalam

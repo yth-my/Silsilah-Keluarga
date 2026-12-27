@@ -18,6 +18,8 @@ main{width:min(920px,100%);margin:0 auto;padding:14px clamp(10px,3.5vw,20px) cal
 .menu button small{display:block;font-weight:600;color:var(--redup);font-size:12.5px;margin-top:3px}
 .menu button.aktif{background:var(--hijau2);border-color:var(--emas);color:#fff}
 .menu button.aktif small{color:#fde68a}
+.menu.awal button{padding:30px 8px;font-size:19px;border-color:var(--emas)}
+.pilih-dulu{text-align:center;color:var(--redup);font-size:15px;margin:22px 0 4px}
 /* pencarian */
 .pencarian{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:20;background:var(--kartu);border:1.5px solid var(--garis);border-radius:16px;padding:10px;box-shadow:0 4px 16px rgba(0,0,0,.10)}
 .pencarian label{display:block;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--emas-tua);margin:0 2px 7px}
@@ -62,7 +64,7 @@ footer{text-align:center;color:var(--redup);font-size:12.5px;padding:6px 16px 26
 <header><div class="ornamen">❖ ❖ ❖</div><h1>Silsilah Keluarga</h1>
 <p>Keluarga besar Tanjungsari Timur · Subang</p></header>
 <main>
-<nav class="menu" aria-label="Pilih silsilah">
+<nav class="menu awal" id="menu" aria-label="Pilih silsilah">
 <button type="button" id="menu-mukhtar">Silsilah<br>H. Mukhtar<small id="jml-mukhtar"></small></button>
 <button type="button" id="menu-syujai">Silsilah<br>H. Syuja'i<small id="jml-syujai"></small></button>
 </nav>
@@ -83,7 +85,7 @@ const INFO={
  mukhtar:{judul:"H. Mukhtar",kepala:"RAITAM (H. MUKHTAR) BIN ARSIM",detail:"Menikah dengan HJ. HAPSYAH binti H. Abdul Karim<br>Anak ke-7 Aki Suta (Arsim) bin Aki Suti · data tahun 1988"},
  syujai:{judul:"H. Syuja'i",kepala:"H. SYUJA'I BIN H. TARWA",detail:"Menikah dengan HJ. RUKOYAH binti H. Dari<br>Anak pertama H. Tarwa · data tahun 2025"}
 };
-let aktif="mukhtar";
+let aktif=null; /* tampilan awal: menu pilihan dulu */
 const $=id=>document.getElementById(id);
 const aman=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dalam=nis=>nis.split(".").length-2;
@@ -94,6 +96,12 @@ function kartu(p){
  ${p.pasangan?`<div class="pasangan">Menikah dengan / bin / binti: ${aman(p.pasangan)}</div>`:""}</div>`;
 }
 function tampil(){
+ document.getElementById("menu").classList.toggle("awal",!aktif);
+ if(!aktif){
+   $("menu-mukhtar").classList.remove("aktif");$("menu-syujai").classList.remove("aktif");
+   $("isi").innerHTML=`<p class="pilih-dulu">Silakan pilih silsilah yang ingin dilihat di menu atas.<br>Urutannya sama persis seperti pada file spreadsheet.</p>`;
+   return;
+ }
  const d=DATA[aktif],info=INFO[aktif];
  $("menu-mukhtar").classList.toggle("aktif",aktif==="mukhtar");
  $("menu-syujai").classList.toggle("aktif",aktif==="syujai");
