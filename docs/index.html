@@ -9,49 +9,103 @@
   :root{
     --hijau:#14532d; --hijau2:#166534; --emas:#c9a45c; --emas-tua:#9a7b3f;
     --bg:#f7f3ea; --kartu:#fffdf7; --teks:#1f2937; --redup:#6b7280; --garis:#d8c9a3;
+    --sorot:rgba(201,164,92,.35);
   }
   @media (prefers-color-scheme: dark){
-    :root{ --bg:#0d1512; --kartu:#16211b; --teks:#f3f4f6; --redup:#9ca3af; --garis:#3f4a3a; }
+    :root{ --bg:#0d1512; --kartu:#16211b; --teks:#f3f4f6; --redup:#9ca3af; --garis:#3f4a3a;
+      --sorot:rgba(201,164,92,.28); }
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
   body{margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--teks)}
   header{background:linear-gradient(160deg,var(--hijau),var(--hijau2)); color:#fff; text-align:center;
     padding:calc(22px + env(safe-area-inset-top)) 16px 20px; border-bottom:3px solid var(--emas)}
   header .ornamen{color:var(--emas); font-size:20px; letter-spacing:6px}
-  header h1{margin:4px 0 2px; font-size:26px; letter-spacing:.5px}
+  header h1{margin:4px 0 2px; font-size:clamp(23px,6vw,30px); letter-spacing:.5px}
   header p{margin:0; opacity:.85; font-size:14px}
-  main{max-width:860px; margin:0 auto; padding:18px 14px calc(28px + env(safe-area-inset-bottom))}
+  main{width:min(920px,100%); margin:0 auto; padding:14px clamp(10px,3.5vw,20px) calc(28px + env(safe-area-inset-bottom))}
+
+  /* ---------- pencarian ---------- */
+  .pencarian{position:sticky; top:calc(8px + env(safe-area-inset-top)); z-index:20;
+    background:var(--kartu); border:1.5px solid var(--garis); border-radius:16px;
+    padding:10px; box-shadow:0 4px 16px rgba(0,0,0,.10)}
+  .pencarian label{display:block; font-size:12px; font-weight:700; letter-spacing:1.2px;
+    text-transform:uppercase; color:var(--emas-tua); margin:0 2px 7px}
+  .baris-cari{display:flex; gap:8px; align-items:stretch}
+  .kotak-cari{position:relative; flex:1 1 auto; min-width:0}
+  .kotak-cari input{width:100%; height:48px; padding:11px 40px 11px 13px; border:1.5px solid var(--garis);
+    border-radius:12px; font-size:16px; background:var(--bg); color:var(--teks); outline:none}
+  .kotak-cari input:focus{border-color:var(--emas); box-shadow:0 0 0 3px var(--sorot)}
+  .bersih{position:absolute; right:4px; top:50%; transform:translateY(-50%); width:36px; height:36px;
+    border:0; border-radius:50%; background:none; color:var(--redup); font-size:20px; cursor:pointer; display:none}
+  .bersih.tampil{display:block}
+  .btn-cari{flex:0 0 auto; min-width:76px; border:0; border-radius:12px; cursor:pointer;
+    background:var(--hijau2); color:#fff; font-size:15px; font-weight:700; padding:0 16px}
+  .btn-cari:active{opacity:.85}
+  .hasil-cari{display:none; margin-top:8px; max-height:min(46vh,340px); overflow:auto;
+    border-top:1px solid var(--garis); padding-top:6px}
+  .hasil-cari.tampil{display:block}
+  .hasil-item{display:flex; align-items:center; gap:10px; width:100%; text-align:left; border:0;
+    background:none; color:var(--teks); padding:10px 8px; border-radius:10px; cursor:pointer; font-size:15px}
+  .hasil-item:active,.hasil-item:hover{background:var(--sorot)}
+  .hasil-nomor{flex:0 0 auto; min-width:42px; text-align:center; font-weight:800; color:var(--hijau);
+    background:rgba(201,164,92,.25); border:1px solid var(--emas); border-radius:999px; padding:3px 8px}
+  @media (prefers-color-scheme: dark){ .hasil-nomor{color:var(--emas)} }
+  .hasil-teks{min-width:0; overflow-wrap:anywhere}
+  .hasil-peran{display:block; color:var(--redup); font-size:12.5px; margin-top:1px}
+  .hasil-kosong{color:var(--redup); font-size:14px; padding:10px 8px}
+
+  /* ---------- pohon ---------- */
   .generasi{font-size:12px; font-weight:700; letter-spacing:2px; text-transform:uppercase;
-    color:var(--emas-tua); text-align:center; margin:18px 0 10px}
-  .pasangan{display:flex; justify-content:center; align-items:stretch; gap:0}
-  .penghubung{align-self:center; width:34px; border-top:3px solid var(--emas); position:relative; flex:0 0 auto}
+    color:var(--emas-tua); text-align:center; margin:20px 0 10px}
+  .pasangan{display:grid; grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);
+    align-items:stretch; width:min(620px,100%); margin:0 auto}
+  .penghubung{align-self:center; border-top:3px solid var(--emas); position:relative}
   .penghubung::after{content:"❤"; position:absolute; top:-13px; left:50%; transform:translateX(-50%);
     color:#dc2626; font-size:15px; background:var(--bg); padding:0 3px}
-  .turun{width:3px; height:30px; background:var(--emas); margin:0 auto}
-  .anak-anak{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:26px 12px; position:relative}
-  .anak-anak::before{content:""; position:absolute; top:-14px; left:12%; right:12%; border-top:3px solid var(--emas)}
-  .anak-wrap{position:relative; padding-top:14px}
-  .anak-wrap::before{content:""; position:absolute; top:-14px; left:50%; width:3px; height:28px; background:var(--emas)}
-  .kartu{background:var(--kartu); border:1.5px solid var(--garis); border-radius:16px; padding:16px 10px 13px;
-    text-align:center; box-shadow:0 2px 8px rgba(0,0,0,.06); height:100%}
-  .pasangan .kartu{flex:1 1 0; max-width:250px}
-  .avatar{width:58px; height:58px; margin:0 auto 8px; border-radius:50%; display:flex; align-items:center; justify-content:center;
-    font-size:21px; font-weight:700; color:#fff; background:linear-gradient(145deg,var(--hijau2),var(--hijau));
-    border:2.5px solid var(--emas)}
+  .turun{width:3px; height:28px; background:var(--emas); margin:0 auto}
+  .anak-anak{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px;
+    width:min(620px,100%); margin:0 auto}
+  @media (min-width:700px){
+    .anak-anak{grid-template-columns:repeat(4,minmax(0,1fr)); width:100%}
+    .pasangan{width:min(560px,100%)}
+  }
+  .anak-wrap{display:flex; min-width:0}
+  .kartu{flex:1 1 auto; width:100%; min-width:0; background:var(--kartu); border:1.5px solid var(--garis);
+    border-radius:16px; padding:15px 9px 13px; text-align:center;
+    box-shadow:0 2px 8px rgba(0,0,0,.06); scroll-margin-top:118px;
+    display:flex; flex-direction:column; align-items:center; transition:box-shadow .25s,border-color .25s}
+  .kartu.cocok{border-color:var(--emas); box-shadow:0 0 0 3px var(--sorot)}
+  .kartu.terpilih{border-color:var(--emas); animation:denyut 1.1s ease-in-out 2}
+  @keyframes denyut{
+    0%,100%{box-shadow:0 0 0 3px var(--sorot)}
+    50%{box-shadow:0 0 0 9px var(--sorot)}
+  }
+  .nomor{display:inline-block; font-size:11.5px; font-weight:800; letter-spacing:.6px; color:var(--hijau);
+    background:rgba(201,164,92,.25); border:1px solid var(--emas); border-radius:999px;
+    padding:2px 9px; margin-bottom:9px}
+  @media (prefers-color-scheme: dark){ .nomor{color:var(--emas)} }
+  .avatar{width:56px; height:56px; margin:0 auto 8px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:20px; font-weight:700; color:#fff; background:linear-gradient(145deg,var(--hijau2),var(--hijau));
+    border:2.5px solid var(--emas); flex:0 0 auto}
   .avatar.perempuan{background:linear-gradient(145deg,#9a7b3f,#c9a45c)}
-  .nama{font-weight:700; font-size:16px; line-height:1.3}
+  .nama{font-weight:700; font-size:clamp(14.5px,4.2vw,16.5px); line-height:1.3; overflow-wrap:anywhere}
   .peran{color:var(--emas-tua); font-size:12.5px; font-weight:600; margin:2px 0 6px}
-  .detail{color:var(--redup); font-size:13px; line-height:1.55}
-  .lencana{display:inline-block; margin-top:7px; font-size:11.5px; font-weight:700; color:var(--hijau);
+  .detail{color:var(--redup); font-size:12.5px; line-height:1.55; overflow-wrap:anywhere}
+  .lencana{display:inline-block; margin-top:auto; padding-top:0; font-size:11.5px; font-weight:700; color:var(--hijau);
     background:rgba(201,164,92,.25); border:1px solid var(--emas); border-radius:999px; padding:2px 9px}
+  .lencana-wrap{margin-top:8px}
   @media (prefers-color-scheme: dark){ .lencana{color:var(--emas)} }
-  .tombol{display:block; width:100%; margin:26px 0 0; padding:14px; border:0; border-radius:14px; cursor:pointer;
+
+  /* ---------- tambah anggota ---------- */
+  .tombol{display:block; width:min(620px,100%); margin:26px auto 0; padding:14px; border:0; border-radius:14px; cursor:pointer;
     background:var(--hijau2); color:#fff; font-size:16px; font-weight:700}
   .tombol:active{opacity:.85}
-  form{background:var(--kartu); border:1.5px solid var(--garis); border-radius:16px; padding:16px; margin-top:14px; display:none}
+  form{background:var(--kartu); border:1.5px solid var(--garis); border-radius:16px; padding:16px;
+    margin:14px auto 0; width:min(620px,100%); display:none}
   form.tampil{display:block}
-  label{display:block; font-size:13px; font-weight:600; margin:10px 0 4px}
-  input,select{width:100%; padding:11px; border:1.5px solid var(--garis); border-radius:10px; font-size:15px;
+  form label{display:block; font-size:13px; font-weight:600; margin:10px 0 4px}
+  form input,form select{width:100%; padding:11px; border:1.5px solid var(--garis); border-radius:10px; font-size:16px;
     background:var(--bg); color:var(--teks)}
   .catatan{color:var(--redup); font-size:12.5px; line-height:1.6; margin-top:12px; text-align:center}
   .hapus{margin-top:9px; border:0; background:none; color:#dc2626; font-size:12.5px; cursor:pointer; padding:2px 6px}
@@ -66,6 +120,19 @@
 </header>
 
 <main>
+  <section class="pencarian" aria-label="Pencarian anggota keluarga">
+    <label for="cari">Cari nama atau nomor silsilah</label>
+    <div class="baris-cari">
+      <div class="kotak-cari">
+        <input id="cari" type="search" inputmode="search" autocomplete="off"
+               placeholder="cth. Farah atau 05" aria-label="Cari nama atau nomor silsilah">
+        <button class="bersih" id="btn-bersih" type="button" aria-label="Bersihkan pencarian">×</button>
+      </div>
+      <button class="btn-cari" id="btn-cari" type="button">Cari</button>
+    </div>
+    <div class="hasil-cari" id="hasil-cari" aria-live="polite"></div>
+  </section>
+
   <div class="generasi">Ayah &amp; Ibu</div>
   <div class="pasangan" id="orang-tua"></div>
 
@@ -88,7 +155,7 @@
     <label for="f-jk">Jenis kelamin</label>
     <select id="f-jk"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select>
     <button class="tombol" type="submit" style="margin-top:16px">Simpan</button>
-    <p class="catatan">Anggota tambahan tersimpan di perangkat ini saja. Untuk menjadikannya permanen bagi semua pengunjung, tambahkan datanya ke daftar <b>KELUARGA</b> di berkas <b>docs/index.html</b> pada repo GitHub.</p>
+    <p class="catatan">Anggota tambahan tersimpan di perangkat ini saja dan otomatis mendapat nomor silsilah berikutnya. Untuk menjadikannya permanen bagi semua pengunjung, tambahkan datanya ke daftar <b>KELUARGA</b> di berkas <b>docs/index.html</b> pada repo GitHub.</p>
   </form>
 
   <p class="catatan" id="ringkasan"></p>
@@ -99,21 +166,25 @@
 <script>
 /* ============================================================
    DATA KELUARGA — tambahkan anggota permanen di daftar ini.
-   Format: { nama, peran, lahir:"YYYY-MM-DD", jk:"L"/"P",
-             kelompok:"orangtua"/"anak", lencana:"opsional" }
+   Format: { nomor:"07", nama, peran, lahir:"YYYY-MM-DD",
+             jk:"L"/"P", kelompok:"orangtua"/"anak",
+             lencana:"opsional" }
+   Nomor silsilah unik untuk pencarian; bila dikosongkan,
+   nomor urut berikutnya diberikan otomatis.
    ============================================================ */
 const KELUARGA = [
-  { nama:"Dudung Abdul Rohman", peran:"Ayah", lahir:"1985-11-05", jk:"L", kelompok:"orangtua" },
-  { nama:"Atikah",              peran:"Ibu",  lahir:"1989-05-14", jk:"P", kelompok:"orangtua" },
-  { nama:"Ahmad Rifqy Rayhan",     peran:"Anak Pertama", lahir:"2010-12-06", jk:"L", kelompok:"anak" },
-  { nama:"Muhammad Subhan Hanif",  peran:"Anak Kedua",   lahir:"2016-11-11", jk:"L", kelompok:"anak" },
-  { nama:"Farah Fairuz Fadiyah",   peran:"Anak Ketiga",  lahir:"2020-10-07", jk:"P", kelompok:"anak", lencana:"Kembar" },
-  { nama:"Fahad Fakhri Fauzan",    peran:"Anak Keempat", lahir:"2020-10-07", jk:"L", kelompok:"anak", lencana:"Kembar" },
+  { nomor:"01", nama:"Dudung Abdul Rohman", peran:"Ayah", lahir:"1985-11-05", jk:"L", kelompok:"orangtua" },
+  { nomor:"02", nama:"Atikah",              peran:"Ibu",  lahir:"1989-05-14", jk:"P", kelompok:"orangtua" },
+  { nomor:"03", nama:"Ahmad Rifqy Rayhan",     peran:"Anak Pertama", lahir:"2010-12-06", jk:"L", kelompok:"anak" },
+  { nomor:"04", nama:"Muhammad Subhan Hanif",  peran:"Anak Kedua",   lahir:"2016-11-11", jk:"L", kelompok:"anak" },
+  { nomor:"05", nama:"Farah Fairuz Fadiyah",   peran:"Anak Ketiga",  lahir:"2020-10-07", jk:"P", kelompok:"anak", lencana:"Kembar" },
+  { nomor:"06", nama:"Fahad Fakhri Fauzan",    peran:"Anak Keempat", lahir:"2020-10-07", jk:"L", kelompok:"anak", lencana:"Kembar" },
 ];
 
 const BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 const HARI  = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
 const PASARAN = ["Legi","Pahing","Pon","Wage","Kliwon"]; // patokan 17 Agu 1945 = Jumat Legi
+const KUNCI = "silsilah-tambahan";
 
 function weton(tgl){
   const patokan = Date.UTC(1945,7,17);
@@ -131,31 +202,54 @@ function inisial(nama){
   const kata = nama.trim().split(/\s+/);
   return (kata[0][0] + (kata.length > 1 ? kata[kata.length-1][0] : "")).toUpperCase();
 }
+function aman(teks){
+  return String(teks ?? "").replace(/[&<>"']/g, c =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function padNomor(n){ return String(n).padStart(2, "0"); }
+function nilaiNomor(nomor){
+  const n = parseInt(String(nomor || "").replace(/\D/g, ""), 10);
+  return Number.isFinite(n) ? n : 0;
+}
+function muatTambahan(){
+  try { return JSON.parse(localStorage.getItem(KUNCI)) || []; } catch(e){ return []; }
+}
+/* Semua anggota dengan nomor silsilah terisi (inti + tambahan perangkat). */
+function semuaAnggota(){
+  const tambahan = muatTambahan();
+  let berikut = Math.max(0, ...KELUARGA.map(p => nilaiNomor(p.nomor)),
+                            ...tambahan.map(p => nilaiNomor(p.nomor))) + 1;
+  const isi = p => p.nomor ? p : {...p, nomor: padNomor(berikut++)};
+  return {
+    inti: KELUARGA.map(isi),
+    tambahan: tambahan.map(isi),
+  };
+}
+function nomorBerikutnya(){
+  const {inti, tambahan} = semuaAnggota();
+  return padNomor(Math.max(0, ...inti.concat(tambahan).map(p => nilaiNomor(p.nomor))) + 1);
+}
 function kartu(p, bisaHapus, indeks){
   const tgl = p.lahir ? new Date(p.lahir + "T00:00:00") : null;
   const detail = tgl
     ? `Lahir ${tgl.getDate()} ${BULAN[tgl.getMonth()]} ${tgl.getFullYear()}<br>${weton(tgl)} · ${umur(tgl)} tahun`
     : "";
-  return `<div class="kartu">
-    <div class="avatar${p.jk === "P" ? " perempuan" : ""}">${inisial(p.nama)}</div>
-    <div class="nama">${p.nama}</div>
-    <div class="peran">${p.peran}</div>
+  return `<article class="kartu" id="anggota-${aman(p.nomor)}" data-nomor="${aman(p.nomor)}">
+    <span class="nomor">No. Silsilah ${aman(p.nomor)}</span>
+    <div class="avatar${p.jk === "P" ? " perempuan" : ""}">${aman(inisial(p.nama))}</div>
+    <div class="nama">${aman(p.nama)}</div>
+    <div class="peran">${aman(p.peran)}</div>
     <div class="detail">${detail}</div>
-    ${p.lencana ? `<span class="lencana">${p.lencana}</span>` : ""}
-    ${bisaHapus ? `<br><button class="hapus" data-hapus="${indeks}" type="button">Hapus</button>` : ""}
-  </div>`;
-}
-
-const KUNCI = "silsilah-tambahan";
-function muatTambahan(){
-  try { return JSON.parse(localStorage.getItem(KUNCI)) || []; } catch(e){ return []; }
+    ${p.lencana ? `<div class="lencana-wrap"><span class="lencana">${aman(p.lencana)}</span></div>` : ""}
+    ${bisaHapus ? `<button class="hapus" data-hapus="${indeks}" type="button">Hapus</button>` : ""}
+  </article>`;
 }
 function tampil(){
-  const tambahan = muatTambahan();
-  const ortu = KELUARGA.filter(p => p.kelompok === "orangtua");
+  const {inti, tambahan} = semuaAnggota();
+  const ortu = inti.filter(p => p.kelompok === "orangtua");
   document.getElementById("orang-tua").innerHTML =
-    ortu.map(p => kartu(p)).join('<div class="penghubung"></div>');
-  const anak = KELUARGA.filter(p => p.kelompok === "anak");
+    ortu.map(p => kartu(p)).join('<div class="penghubung" aria-hidden="true"></div>');
+  const anak = inti.filter(p => p.kelompok === "anak");
   document.getElementById("anak-anak").innerHTML =
     anak.map(p => `<div class="anak-wrap">${kartu(p)}</div>`).join("") +
     tambahan.map((p,i) => `<div class="anak-wrap">${kartu(p, true, i)}</div>`).join("");
@@ -164,9 +258,88 @@ function tampil(){
     (tambahan.length ? `, ditambah ${tambahan.length} anggota dari perangkat ini.` : ".");
   document.querySelectorAll("[data-hapus]").forEach(b => b.onclick = () => {
     const t = muatTambahan(); t.splice(+b.dataset.hapus, 1);
-    localStorage.setItem(KUNCI, JSON.stringify(t)); tampil();
+    localStorage.setItem(KUNCI, JSON.stringify(t)); tampil(); perbaruiPencarian(false);
   });
 }
+
+/* ---------- pencarian nama / nomor silsilah ---------- */
+function normal(teks){
+  return String(teks || "").toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+}
+function cocokPencarian(p, kata){
+  const q = normal(kata);
+  if (!q) return false;
+  if (/^\d+$/.test(q)){
+    // "5" dan "05" sama-sama menemukan nomor 05; "0" menampilkan 01–09.
+    return nilaiNomor(p.nomor) === parseInt(q, 10) || String(p.nomor).startsWith(q);
+  }
+  return normal(p.nama).includes(q) || normal(p.peran).includes(q);
+}
+function peringkat(p, kata){
+  const q = normal(kata);
+  if (/^\d+$/.test(q) && nilaiNomor(p.nomor) === parseInt(q, 10)) return 0;
+  if (normal(p.nama).startsWith(q)) return 1;
+  return 2;
+}
+const inputCari = document.getElementById("cari");
+const hasilCari = document.getElementById("hasil-cari");
+const btnBersih = document.getElementById("btn-bersih");
+let hasilTerakhir = [];
+
+function sorotHasil(){
+  const nomorCocok = new Set(hasilTerakhir.map(p => String(p.nomor)));
+  document.querySelectorAll(".kartu").forEach(k =>
+    k.classList.toggle("cocok", nomorCocok.has(k.dataset.nomor)));
+}
+function perbaruiPencarian(tampilkanHasil = true){
+  const kata = inputCari.value.trim();
+  btnBersih.classList.toggle("tampil", !!kata);
+  if (!kata){
+    hasilTerakhir = [];
+    hasilCari.classList.remove("tampil");
+    hasilCari.innerHTML = "";
+    sorotHasil();
+    return;
+  }
+  const {inti, tambahan} = semuaAnggota();
+  hasilTerakhir = inti.concat(tambahan)
+    .filter(p => cocokPencarian(p, kata))
+    .sort((a,b) => peringkat(a,kata) - peringkat(b,kata) ||
+                   nilaiNomor(a.nomor) - nilaiNomor(b.nomor))
+    .slice(0, 8);
+  sorotHasil();
+  if (!tampilkanHasil) return;
+  hasilCari.innerHTML = hasilTerakhir.length
+    ? hasilTerakhir.map(p => `<button class="hasil-item" type="button" data-ke="${aman(p.nomor)}">
+        <span class="hasil-nomor">${aman(p.nomor)}</span>
+        <span class="hasil-teks">${aman(p.nama)}<span class="hasil-peran">${aman(p.peran)}</span></span>
+      </button>`).join("")
+    : `<div class="hasil-kosong">Tidak ditemukan. Coba nama lain atau nomor silsilahnya.</div>`;
+  hasilCari.classList.add("tampil");
+  hasilCari.querySelectorAll("[data-ke]").forEach(b =>
+    b.onclick = () => lompatKe(b.dataset.ke));
+}
+function lompatKe(nomor){
+  const kartuEl = document.getElementById("anggota-" + nomor);
+  if (!kartuEl) return;
+  hasilCari.classList.remove("tampil");
+  document.querySelectorAll(".kartu.terpilih").forEach(k => k.classList.remove("terpilih"));
+  kartuEl.classList.add("terpilih");
+  kartuEl.scrollIntoView({behavior:"smooth", block:"center"});
+  setTimeout(() => kartuEl.classList.remove("terpilih"), 2600);
+}
+inputCari.addEventListener("input", () => perbaruiPencarian(true));
+inputCari.addEventListener("keydown", e => {
+  if (e.key === "Enter"){ e.preventDefault(); if (hasilTerakhir[0]) lompatKe(hasilTerakhir[0].nomor); }
+  if (e.key === "Escape"){ inputCari.value = ""; perbaruiPencarian(true); }
+});
+document.getElementById("btn-cari").onclick = () => {
+  perbaruiPencarian(true);
+  if (hasilTerakhir[0]) lompatKe(hasilTerakhir[0].nomor);
+};
+btnBersih.onclick = () => { inputCari.value = ""; perbaruiPencarian(true); inputCari.focus(); };
+
 tampil();
 
 const form = document.getElementById("form-tambah");
@@ -179,12 +352,15 @@ form.onsubmit = e => {
   const nama = document.getElementById("f-nama").value.trim();
   if (!nama) return;
   const t = muatTambahan();
-  t.push({ nama, peran:document.getElementById("f-peran").value,
+  const anggotaBaru = { nomor:nomorBerikutnya(), nama,
+           peran:document.getElementById("f-peran").value,
            lahir:document.getElementById("f-lahir").value,
-           jk:document.getElementById("f-jk").value, kelompok:"anak" });
+           jk:document.getElementById("f-jk").value, kelompok:"anak" };
+  t.push(anggotaBaru);
   localStorage.setItem(KUNCI, JSON.stringify(t));
   form.reset(); form.classList.remove("tampil"); tampil();
-  window.scrollTo({top:0, behavior:"smooth"});
+  inputCari.value = anggotaBaru.nomor; perbaruiPencarian(false);
+  lompatKe(anggotaBaru.nomor);
 };
 </script>
 </body>

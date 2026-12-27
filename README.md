@@ -17,9 +17,15 @@ lahir.
   - Farah Fairuz Fadiyah — 7 Oktober 2020 (kembar)
   - Fahad Fakhri Fauzan — 7 Oktober 2020 (kembar)
 
-Tiap kartu menampilkan avatar inisial, nama, peran, tanggal lahir, weton,
-dan umur yang dihitung otomatis. Tema hijau-emas, mode gelap mengikuti
-pengaturan HP.
+Tiap kartu menampilkan nomor silsilah, avatar inisial, nama, peran, tanggal
+lahir, weton, dan umur yang dihitung otomatis. Tema hijau-emas, mode gelap
+mengikuti pengaturan HP.
+
+Layout-nya responsif dan seimbang di HP: Ayah–Ibu dua kartu sama lebar,
+anak-anak tersusun 2×2 sama lebar di layar HP dan 4 sejajar di layar lebar,
+tanpa gulir menyamping. Di bagian atas ada pencarian nama atau nomor
+silsilah (mis. "Farah", "5", atau "05") — kartu yang cocok disorot, dan
+mengetuk hasil pencarian menggulir halaman ke kartu tersebut.
 
 ## Versi web (GitHub Pages)
 
@@ -40,17 +46,19 @@ Sumber versi web: `docs/index.html` (+ `docs/.nojekyll`).
 
 - **Dari halaman web:** tombol "＋ Tambah Anggota Keluarga" — tersimpan di
   perangkat yang mengisi saja (localStorage), tidak terlihat pengunjung
-  lain.
+  lain, dan otomatis mendapat nomor silsilah berikutnya.
 - **Permanen untuk semua pengunjung:** tambahkan data ke daftar `KELUARGA`
   di `docs/index.html`, formatnya:
 
   ```js
-  { nama:"Nama Lengkap", peran:"Anak", lahir:"YYYY-MM-DD", jk:"L", kelompok:"anak" },
+  { nomor:"07", nama:"Nama Lengkap", peran:"Anak", lahir:"YYYY-MM-DD", jk:"L", kelompok:"anak" },
   ```
 
-  `kelompok` diisi `"orangtua"` atau `"anak"`, `jk` diisi `"L"` atau `"P"`,
-  dan `lencana` boleh ditambah bila perlu (mis. `"Kembar"`).
-  Tanggal lahir, weton, dan umur dihitung otomatis di halaman.
+  `nomor` adalah nomor silsilah unik untuk pencarian (bila dikosongkan,
+  nomor urut berikutnya diberikan otomatis), `kelompok` diisi `"orangtua"`
+  atau `"anak"`, `jk` diisi `"L"` atau `"P"`, dan `lencana` boleh ditambah
+  bila perlu (mis. `"Kembar"`). Tanggal lahir, weton, dan umur dihitung
+  otomatis di halaman.
 
 Setelah mengubah `docs/index.html`, salin ulang ke
 `android/assets/index.html` supaya versi APK nanti isinya sama.
