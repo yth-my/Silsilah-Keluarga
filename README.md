@@ -8,7 +8,10 @@ Tampilan awal adalah **menu pilihan** — pengguna memilih dulu ingin melihat si
 
 - **Silsilah H. Mukhtar** — Raitam (H. Mukhtar) bin Arsim & Hj. Hapsyah,
   89 anggota terdata (83 bernama, 6 NIS belum terdata namanya) dalam
-  6 cabang keturunan (NIS 7.1–7.6). Data tahun 1988.
+  6 cabang keturunan (NIS 7.1–7.6). Data tahun 1988. Dilengkapi keterangan
+  asal-usul: AKI SUTA (ARSIM) BIN AKI SUTI mempunyai anak 7 orang —
+  1. KESTI, 2. HJ. SALAMAH, 3. HJ. MARYAM, 4. UWIN, 5. H. SULAEMAN
+  (baru 5 nama yang disebutkan, ditulis apa adanya).
 - **Silsilah H. Syuja'i** — H. Syuja'i bin H. Tarwa & Hj. Rukoyah,
   60 anggota terdata (45 bernama, 15 NIS belum terdata namanya) dalam
   9 cabang keturunan (NIS 1.1–1.9). Data tahun 2025.

@@ -42,6 +42,10 @@ body.belum-pilih .pencarian,body.belum-pilih .catatan,body.belum-pilih footer{di
 .kepala{text-align:center;background:var(--kartu);border:1.5px solid var(--emas);border-radius:16px;padding:16px 12px;margin:16px 0 6px}
 .kepala .nama{font-size:19px;font-weight:800}.kepala .detail{color:var(--redup);font-size:13.5px;margin-top:4px;line-height:1.6}
 .ringkasan{text-align:center;color:var(--redup);font-size:13px;margin:10px 0 2px}
+.asal{background:var(--kartu);border:1.5px solid var(--garis);border-left:4px solid var(--emas);border-radius:14px;padding:13px 16px;margin:12px 0 2px}
+.asal h2{margin:0 0 6px;font-size:14px;letter-spacing:.6px;text-transform:uppercase;color:var(--emas-tua)}
+.asal p{margin:0 0 8px;font-size:14.5px;line-height:1.6}
+.asal ol{margin:0;padding-left:22px;font-size:14.5px;line-height:1.8;font-weight:600}
 details.cabang{background:var(--kartu);border:1.5px solid var(--garis);border-radius:16px;margin-top:12px;overflow:hidden}
 details.cabang>summary{cursor:pointer;padding:14px 14px;font-weight:800;font-size:15.5px;list-style:none;display:flex;gap:10px;align-items:center}
 details.cabang>summary::-webkit-details-marker{display:none}
@@ -146,7 +150,7 @@ for(const k of["mukhtar","syujai"]){
 }
 function simpanLokal(){try{localStorage.setItem(KUNCI_LOKAL,JSON.stringify(LOKAL))}catch(e){}}
 const INFO={
- mukhtar:{nisKepala:"7",judul:"H. Mukhtar",kepala:"RAITAM (H. MUKHTAR) BIN ARSIM",detail:"Menikah dengan HJ. HAPSYAH binti H. Abdul Karim<br>Anak ke-7 Aki Suta (Arsim) bin Aki Suti · data tahun 1988"},
+ mukhtar:{nisKepala:"7",judul:"H. Mukhtar",kepala:"RAITAM (H. MUKHTAR) BIN ARSIM",detail:"Menikah dengan HJ. HAPSYAH binti H. Abdul Karim<br>Anak ke-7 Aki Suta (Arsim) bin Aki Suti · data tahun 1988",asal:`<div class="asal"><h2>Keterangan Asal-Usul</h2><p><b>AKI SUTA (ARSIM) BIN AKI SUTI</b> mempunyai anak 7 orang:</p><ol><li>KESTI</li><li>HJ. SALAMAH</li><li>HJ. MARYAM</li><li>UWIN</li><li>H. SULAEMAN</li></ol></div>`},
  syujai:{nisKepala:"1",judul:"H. Syuja'i",kepala:"H. SYUJA'I BIN H. TARWA",detail:"Menikah dengan HJ. RUKOYAH binti H. Dari<br>Anak pertama H. Tarwa · data tahun 2025"}
 };
 let aktif=null; /* tampilan awal: menu pilihan dulu */
@@ -178,6 +182,7 @@ function tampil(){
  const cabang={};
  d.forEach(p=>{const k=p.nis.split(".").slice(0,2).join(".");(cabang[k]??=[]).push(p)});
  let h=`<div class="kepala"><button type="button" class="tambah" data-tambah="${info.nisKepala}" title="Tambah anak / cabang" aria-label="Tambah anak atau cabang dari kepala silsilah">+</button><div class="nama">${info.kepala}</div><div class="detail">${info.detail}</div></div>
+ ${info.asal||""}
  <p class="ringkasan">${d.length} anggota terdata dalam ${Object.keys(cabang).length} cabang keturunan</p>
  <div class="legenda" aria-label="Keterangan warna generasi"><span class="lg0">Kepala</span><span class="lg1">Generasi 1</span><span class="lg2">Generasi 2</span><span class="lg3">Generasi 3</span><span class="lg4">Generasi 4</span><span class="lg5">Generasi 5+</span></div>
  <p class="ringkasan">Ketuk tombol <b>+</b> pada anggota untuk menambah anak atau melengkapi datanya (tersimpan di perangkat ini).</p>`;
