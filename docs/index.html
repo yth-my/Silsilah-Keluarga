@@ -19,9 +19,10 @@ main{width:min(920px,100%);margin:0 auto;padding:14px clamp(10px,3.5vw,20px) cal
 .menu button.aktif{background:var(--hijau2);border-color:var(--emas);color:#fff}
 .menu button.aktif small{color:#fde68a}
 .menu.awal button{padding:30px 8px;font-size:19px;border-color:var(--emas)}
+body.belum-pilih .pencarian,body.belum-pilih .catatan,body.belum-pilih footer{display:none}
 .pilih-dulu{text-align:center;color:var(--redup);font-size:15px;margin:22px 0 4px}
 /* pencarian */
-.pencarian{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:20;background:var(--kartu);border:1.5px solid var(--garis);border-radius:16px;padding:10px;box-shadow:0 4px 16px rgba(0,0,0,.10)}
+.pencarian{position:relative;z-index:1;margin-top:12px;background:var(--kartu);border:1.5px solid var(--garis);border-radius:16px;padding:10px;box-shadow:0 4px 16px rgba(0,0,0,.10)}
 .pencarian label{display:block;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--emas-tua);margin:0 2px 7px}
 .baris-cari{display:flex;gap:8px}.kotak-cari{position:relative;flex:1;min-width:0}
 .kotak-cari input{width:100%;height:48px;padding:11px 40px 11px 13px;border:1.5px solid var(--garis);border-radius:12px;font-size:16px;background:var(--bg);color:var(--teks);outline:none}
@@ -48,7 +49,7 @@ details.cabang>summary .panah{margin-left:auto;color:var(--emas-tua);transition:
 details.cabang[open]>summary .panah{transform:rotate(90deg)}
 .jumlah{font-size:12px;font-weight:700;color:var(--hijau);background:rgba(201,164,92,.25);border:1px solid var(--emas);border-radius:999px;padding:2px 9px;white-space:nowrap}
 @media(prefers-color-scheme:dark){.jumlah{color:var(--emas)}}
-.anggota{border-top:1px solid var(--garis);padding:11px 14px 11px calc(14px + var(--dalam,0)*18px);scroll-margin-top:150px;position:relative}
+.anggota{border-top:1px solid var(--garis);padding:11px 14px 11px calc(14px + var(--dalam,0)*18px);scroll-margin-top:16px;position:relative}
 .anggota::before{content:"";position:absolute;left:calc(6px + var(--dalam,0)*18px);top:0;bottom:0;border-left:2px solid var(--garis)}
 .anggota.cocok{background:var(--sorot)}
 .anggota.terpilih{animation:denyut 1.1s ease-in-out 2}
@@ -60,7 +61,7 @@ details.cabang[open]>summary .panah{transform:rotate(90deg)}
 .belum{color:var(--redup);font-style:italic}
 .catatan{color:var(--redup);font-size:12.5px;line-height:1.6;margin-top:18px;text-align:center}
 footer{text-align:center;color:var(--redup);font-size:12.5px;padding:6px 16px 26px}
-</style></head><body>
+</style></head><body class="belum-pilih">
 <header><div class="ornamen">❖ ❖ ❖</div><h1>Silsilah Keluarga</h1>
 <p>Keluarga besar Tanjungsari Timur · Subang</p></header>
 <main>
@@ -97,9 +98,10 @@ function kartu(p){
 }
 function tampil(){
  document.getElementById("menu").classList.toggle("awal",!aktif);
+ document.body.classList.toggle("belum-pilih",!aktif);
  if(!aktif){
    $("menu-mukhtar").classList.remove("aktif");$("menu-syujai").classList.remove("aktif");
-   $("isi").innerHTML=`<p class="pilih-dulu">Silakan pilih silsilah yang ingin dilihat di menu atas.<br>Urutannya sama persis seperti pada file spreadsheet.</p>`;
+   $("isi").innerHTML="";
    return;
  }
  const d=DATA[aktif],info=INFO[aktif];
@@ -111,7 +113,7 @@ function tampil(){
  <p class="ringkasan">${d.length} anggota terdata dalam ${Object.keys(cabang).length} cabang keturunan</p>`;
  for(const[k,anggota]of Object.entries(cabang)){
    const induk=anggota[0];
-   h+=`<details class="cabang" open><summary><span class="nis">${k}</span><span>${aman(induk.nama)}</span><span class="jumlah">${anggota.length} orang</span><span class="panah">▶</span></summary>${anggota.map(kartu).join("")}</details>`;
+   h+=`<details class="cabang"><summary><span class="nis">${k}</span><span>${aman(induk.nama)}</span><span class="jumlah">${anggota.length} orang</span><span class="panah">▶</span></summary>${anggota.map(kartu).join("")}</details>`;
  }
  $("isi").innerHTML=h;
 }
