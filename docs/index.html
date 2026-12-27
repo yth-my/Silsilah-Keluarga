@@ -1,367 +1,163 @@
 <!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
+<html lang="id"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Silsilah Keluarga</title>
-<meta name="description" content="Silsilah keluarga Kang dan Atikah beserta anak-anak.">
+<meta name="description" content="Silsilah keluarga besar H. Mukhtar dan H. Syuja'i, Tanjungsari Timur, Subang.">
 <style>
-  :root{
-    --hijau:#14532d; --hijau2:#166534; --emas:#c9a45c; --emas-tua:#9a7b3f;
-    --bg:#f7f3ea; --kartu:#fffdf7; --teks:#1f2937; --redup:#6b7280; --garis:#d8c9a3;
-    --sorot:rgba(201,164,92,.35);
-  }
-  @media (prefers-color-scheme: dark){
-    :root{ --bg:#0d1512; --kartu:#16211b; --teks:#f3f4f6; --redup:#9ca3af; --garis:#3f4a3a;
-      --sorot:rgba(201,164,92,.28); }
-  }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-  html{scroll-behavior:smooth}
-  body{margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--teks)}
-  header{background:linear-gradient(160deg,var(--hijau),var(--hijau2)); color:#fff; text-align:center;
-    padding:calc(22px + env(safe-area-inset-top)) 16px 20px; border-bottom:3px solid var(--emas)}
-  header .ornamen{color:var(--emas); font-size:20px; letter-spacing:6px}
-  header h1{margin:4px 0 2px; font-size:clamp(23px,6vw,30px); letter-spacing:.5px}
-  header p{margin:0; opacity:.85; font-size:14px}
-  main{width:min(920px,100%); margin:0 auto; padding:14px clamp(10px,3.5vw,20px) calc(28px + env(safe-area-inset-bottom))}
-
-  /* ---------- pencarian ---------- */
-  .pencarian{position:sticky; top:calc(8px + env(safe-area-inset-top)); z-index:20;
-    background:var(--kartu); border:1.5px solid var(--garis); border-radius:16px;
-    padding:10px; box-shadow:0 4px 16px rgba(0,0,0,.10)}
-  .pencarian label{display:block; font-size:12px; font-weight:700; letter-spacing:1.2px;
-    text-transform:uppercase; color:var(--emas-tua); margin:0 2px 7px}
-  .baris-cari{display:flex; gap:8px; align-items:stretch}
-  .kotak-cari{position:relative; flex:1 1 auto; min-width:0}
-  .kotak-cari input{width:100%; height:48px; padding:11px 40px 11px 13px; border:1.5px solid var(--garis);
-    border-radius:12px; font-size:16px; background:var(--bg); color:var(--teks); outline:none}
-  .kotak-cari input:focus{border-color:var(--emas); box-shadow:0 0 0 3px var(--sorot)}
-  .bersih{position:absolute; right:4px; top:50%; transform:translateY(-50%); width:36px; height:36px;
-    border:0; border-radius:50%; background:none; color:var(--redup); font-size:20px; cursor:pointer; display:none}
-  .bersih.tampil{display:block}
-  .btn-cari{flex:0 0 auto; min-width:76px; border:0; border-radius:12px; cursor:pointer;
-    background:var(--hijau2); color:#fff; font-size:15px; font-weight:700; padding:0 16px}
-  .btn-cari:active{opacity:.85}
-  .hasil-cari{display:none; margin-top:8px; max-height:min(46vh,340px); overflow:auto;
-    border-top:1px solid var(--garis); padding-top:6px}
-  .hasil-cari.tampil{display:block}
-  .hasil-item{display:flex; align-items:center; gap:10px; width:100%; text-align:left; border:0;
-    background:none; color:var(--teks); padding:10px 8px; border-radius:10px; cursor:pointer; font-size:15px}
-  .hasil-item:active,.hasil-item:hover{background:var(--sorot)}
-  .hasil-nomor{flex:0 0 auto; min-width:42px; text-align:center; font-weight:800; color:var(--hijau);
-    background:rgba(201,164,92,.25); border:1px solid var(--emas); border-radius:999px; padding:3px 8px}
-  @media (prefers-color-scheme: dark){ .hasil-nomor{color:var(--emas)} }
-  .hasil-teks{min-width:0; overflow-wrap:anywhere}
-  .hasil-peran{display:block; color:var(--redup); font-size:12.5px; margin-top:1px}
-  .hasil-kosong{color:var(--redup); font-size:14px; padding:10px 8px}
-
-  /* ---------- pohon ---------- */
-  .generasi{font-size:12px; font-weight:700; letter-spacing:2px; text-transform:uppercase;
-    color:var(--emas-tua); text-align:center; margin:20px 0 10px}
-  .pasangan{display:grid; grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);
-    align-items:stretch; width:min(620px,100%); margin:0 auto}
-  .penghubung{align-self:center; border-top:3px solid var(--emas); position:relative}
-  .penghubung::after{content:"❤"; position:absolute; top:-13px; left:50%; transform:translateX(-50%);
-    color:#dc2626; font-size:15px; background:var(--bg); padding:0 3px}
-  .turun{width:3px; height:28px; background:var(--emas); margin:0 auto}
-  .anak-anak{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px;
-    width:min(620px,100%); margin:0 auto}
-  @media (min-width:700px){
-    .anak-anak{grid-template-columns:repeat(4,minmax(0,1fr)); width:100%}
-    .pasangan{width:min(560px,100%)}
-  }
-  .anak-wrap{display:flex; min-width:0}
-  .kartu{flex:1 1 auto; width:100%; min-width:0; background:var(--kartu); border:1.5px solid var(--garis);
-    border-radius:16px; padding:15px 9px 13px; text-align:center;
-    box-shadow:0 2px 8px rgba(0,0,0,.06); scroll-margin-top:118px;
-    display:flex; flex-direction:column; align-items:center; transition:box-shadow .25s,border-color .25s}
-  .kartu.cocok{border-color:var(--emas); box-shadow:0 0 0 3px var(--sorot)}
-  .kartu.terpilih{border-color:var(--emas); animation:denyut 1.1s ease-in-out 2}
-  @keyframes denyut{
-    0%,100%{box-shadow:0 0 0 3px var(--sorot)}
-    50%{box-shadow:0 0 0 9px var(--sorot)}
-  }
-  .nomor{display:inline-block; font-size:11.5px; font-weight:800; letter-spacing:.6px; color:var(--hijau);
-    background:rgba(201,164,92,.25); border:1px solid var(--emas); border-radius:999px;
-    padding:2px 9px; margin-bottom:9px}
-  @media (prefers-color-scheme: dark){ .nomor{color:var(--emas)} }
-  .avatar{width:56px; height:56px; margin:0 auto 8px; border-radius:50%; display:flex; align-items:center; justify-content:center;
-    font-size:20px; font-weight:700; color:#fff; background:linear-gradient(145deg,var(--hijau2),var(--hijau));
-    border:2.5px solid var(--emas); flex:0 0 auto}
-  .avatar.perempuan{background:linear-gradient(145deg,#9a7b3f,#c9a45c)}
-  .nama{font-weight:700; font-size:clamp(14.5px,4.2vw,16.5px); line-height:1.3; overflow-wrap:anywhere}
-  .peran{color:var(--emas-tua); font-size:12.5px; font-weight:600; margin:2px 0 6px}
-  .detail{color:var(--redup); font-size:12.5px; line-height:1.55; overflow-wrap:anywhere}
-  .lencana{display:inline-block; margin-top:auto; padding-top:0; font-size:11.5px; font-weight:700; color:var(--hijau);
-    background:rgba(201,164,92,.25); border:1px solid var(--emas); border-radius:999px; padding:2px 9px}
-  .lencana-wrap{margin-top:8px}
-  @media (prefers-color-scheme: dark){ .lencana{color:var(--emas)} }
-
-  /* ---------- tambah anggota ---------- */
-  .tombol{display:block; width:min(620px,100%); margin:26px auto 0; padding:14px; border:0; border-radius:14px; cursor:pointer;
-    background:var(--hijau2); color:#fff; font-size:16px; font-weight:700}
-  .tombol:active{opacity:.85}
-  form{background:var(--kartu); border:1.5px solid var(--garis); border-radius:16px; padding:16px;
-    margin:14px auto 0; width:min(620px,100%); display:none}
-  form.tampil{display:block}
-  form label{display:block; font-size:13px; font-weight:600; margin:10px 0 4px}
-  form input,form select{width:100%; padding:11px; border:1.5px solid var(--garis); border-radius:10px; font-size:16px;
-    background:var(--bg); color:var(--teks)}
-  .catatan{color:var(--redup); font-size:12.5px; line-height:1.6; margin-top:12px; text-align:center}
-  .hapus{margin-top:9px; border:0; background:none; color:#dc2626; font-size:12.5px; cursor:pointer; padding:2px 6px}
-  footer{text-align:center; color:var(--redup); font-size:12.5px; padding:6px 16px 26px}
-</style>
-</head>
-<body>
-<header>
-  <div class="ornamen">❖ ❖ ❖</div>
-  <h1>Silsilah Keluarga</h1>
-  <p>Kang &amp; Atikah beserta anak-anak</p>
-</header>
-
+:root{--hijau:#14532d;--hijau2:#166534;--emas:#c9a45c;--emas-tua:#9a7b3f;--bg:#f7f3ea;--kartu:#fffdf7;--teks:#1f2937;--redup:#6b7280;--garis:#d8c9a3;--sorot:rgba(201,164,92,.35)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1512;--kartu:#16211b;--teks:#f3f4f6;--redup:#9ca3af;--garis:#3f4a3a;--sorot:rgba(201,164,92,.28)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--teks)}
+header{background:linear-gradient(160deg,var(--hijau),var(--hijau2));color:#fff;text-align:center;padding:calc(22px + env(safe-area-inset-top)) 16px 20px;border-bottom:3px solid var(--emas)}
+header .ornamen{color:var(--emas);font-size:20px;letter-spacing:6px}
+header h1{margin:4px 0 2px;font-size:clamp(23px,6vw,30px)}header p{margin:0;opacity:.85;font-size:14px}
+main{width:min(920px,100%);margin:0 auto;padding:14px clamp(10px,3.5vw,20px) calc(28px + env(safe-area-inset-bottom))}
+/* menu 2 silsilah */
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.menu button{border:2px solid var(--garis);background:var(--kartu);color:var(--teks);border-radius:16px;padding:14px 8px;cursor:pointer;font-size:16px;font-weight:800;line-height:1.35}
+.menu button small{display:block;font-weight:600;color:var(--redup);font-size:12.5px;margin-top:3px}
+.menu button.aktif{background:var(--hijau2);border-color:var(--emas);color:#fff}
+.menu button.aktif small{color:#fde68a}
+/* pencarian */
+.pencarian{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:20;background:var(--kartu);border:1.5px solid var(--garis);border-radius:16px;padding:10px;box-shadow:0 4px 16px rgba(0,0,0,.10)}
+.pencarian label{display:block;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--emas-tua);margin:0 2px 7px}
+.baris-cari{display:flex;gap:8px}.kotak-cari{position:relative;flex:1;min-width:0}
+.kotak-cari input{width:100%;height:48px;padding:11px 40px 11px 13px;border:1.5px solid var(--garis);border-radius:12px;font-size:16px;background:var(--bg);color:var(--teks);outline:none}
+.kotak-cari input:focus{border-color:var(--emas);box-shadow:0 0 0 3px var(--sorot)}
+.bersih{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--redup);font-size:20px;cursor:pointer;display:none}
+.bersih.tampil{display:block}
+.btn-cari{flex:0 0 auto;min-width:76px;border:0;border-radius:12px;cursor:pointer;background:var(--hijau2);color:#fff;font-size:15px;font-weight:700;padding:0 16px}
+.hasil-cari{display:none;margin-top:8px;max-height:min(46vh,340px);overflow:auto;border-top:1px solid var(--garis);padding-top:6px}
+.hasil-cari.tampil{display:block}
+.hasil-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;color:var(--teks);padding:10px 8px;border-radius:10px;cursor:pointer;font-size:15px}
+.hasil-item:hover,.hasil-item:active{background:var(--sorot)}
+.hasil-nomor{flex:0 0 auto;min-width:52px;text-align:center;font-weight:800;color:var(--hijau);background:rgba(201,164,92,.25);border:1px solid var(--emas);border-radius:999px;padding:3px 8px;font-size:13px}
+@media(prefers-color-scheme:dark){.hasil-nomor{color:var(--emas)}}
+.hasil-teks{min-width:0;overflow-wrap:anywhere}.hasil-peran{display:block;color:var(--redup);font-size:12.5px}
+.hasil-kosong{color:var(--redup);font-size:14px;padding:10px 8px}
+/* kepala silsilah + cabang */
+.kepala{text-align:center;background:var(--kartu);border:1.5px solid var(--emas);border-radius:16px;padding:16px 12px;margin:16px 0 6px}
+.kepala .nama{font-size:19px;font-weight:800}.kepala .detail{color:var(--redup);font-size:13.5px;margin-top:4px;line-height:1.6}
+.ringkasan{text-align:center;color:var(--redup);font-size:13px;margin:10px 0 2px}
+details.cabang{background:var(--kartu);border:1.5px solid var(--garis);border-radius:16px;margin-top:12px;overflow:hidden}
+details.cabang>summary{cursor:pointer;padding:14px 14px;font-weight:800;font-size:15.5px;list-style:none;display:flex;gap:10px;align-items:center}
+details.cabang>summary::-webkit-details-marker{display:none}
+details.cabang>summary .panah{margin-left:auto;color:var(--emas-tua);transition:transform .2s}
+details.cabang[open]>summary .panah{transform:rotate(90deg)}
+.jumlah{font-size:12px;font-weight:700;color:var(--hijau);background:rgba(201,164,92,.25);border:1px solid var(--emas);border-radius:999px;padding:2px 9px;white-space:nowrap}
+@media(prefers-color-scheme:dark){.jumlah{color:var(--emas)}}
+.anggota{border-top:1px solid var(--garis);padding:11px 14px 11px calc(14px + var(--dalam,0)*18px);scroll-margin-top:150px;position:relative}
+.anggota::before{content:"";position:absolute;left:calc(6px + var(--dalam,0)*18px);top:0;bottom:0;border-left:2px solid var(--garis)}
+.anggota.cocok{background:var(--sorot)}
+.anggota.terpilih{animation:denyut 1.1s ease-in-out 2}
+@keyframes denyut{0%,100%{background:var(--sorot)}50%{background:rgba(201,164,92,.65)}}
+.nis{display:inline-block;font-size:11.5px;font-weight:800;color:var(--hijau);background:rgba(201,164,92,.25);border:1px solid var(--emas);border-radius:999px;padding:1px 8px;margin-right:7px;vertical-align:2px}
+@media(prefers-color-scheme:dark){.nis{color:var(--emas)}}
+.anggota .nama{font-weight:700;font-size:15.5px;overflow-wrap:anywhere}
+.anggota .pasangan{color:var(--redup);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
+.belum{color:var(--redup);font-style:italic}
+.catatan{color:var(--redup);font-size:12.5px;line-height:1.6;margin-top:18px;text-align:center}
+footer{text-align:center;color:var(--redup);font-size:12.5px;padding:6px 16px 26px}
+</style></head><body>
+<header><div class="ornamen">❖ ❖ ❖</div><h1>Silsilah Keluarga</h1>
+<p>Keluarga besar Tanjungsari Timur · Subang</p></header>
 <main>
-  <section class="pencarian" aria-label="Pencarian anggota keluarga">
-    <label for="cari">Cari nama atau nomor silsilah</label>
-    <div class="baris-cari">
-      <div class="kotak-cari">
-        <input id="cari" type="search" inputmode="search" autocomplete="off"
-               placeholder="cth. Farah atau 05" aria-label="Cari nama atau nomor silsilah">
-        <button class="bersih" id="btn-bersih" type="button" aria-label="Bersihkan pencarian">×</button>
-      </div>
-      <button class="btn-cari" id="btn-cari" type="button">Cari</button>
-    </div>
-    <div class="hasil-cari" id="hasil-cari" aria-live="polite"></div>
-  </section>
-
-  <div class="generasi">Ayah &amp; Ibu</div>
-  <div class="pasangan" id="orang-tua"></div>
-
-  <div class="turun"></div>
-  <div class="generasi" style="margin-top:2px">Anak-Anak</div>
-  <div class="anak-anak" id="anak-anak"></div>
-
-  <button class="tombol" id="btn-tambah" type="button">＋ Tambah Anggota Keluarga</button>
-
-  <form id="form-tambah">
-    <label for="f-nama">Nama lengkap</label>
-    <input id="f-nama" required autocomplete="off" placeholder="cth. Nama anggota baru">
-    <label for="f-peran">Hubungan</label>
-    <select id="f-peran">
-      <option>Anak</option><option>Menantu</option><option>Cucu</option>
-      <option>Orang Tua</option><option>Mertua</option><option>Saudara</option><option>Lainnya</option>
-    </select>
-    <label for="f-lahir">Tanggal lahir</label>
-    <input id="f-lahir" type="date">
-    <label for="f-jk">Jenis kelamin</label>
-    <select id="f-jk"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select>
-    <button class="tombol" type="submit" style="margin-top:16px">Simpan</button>
-    <p class="catatan">Anggota tambahan tersimpan di perangkat ini saja dan otomatis mendapat nomor silsilah berikutnya. Untuk menjadikannya permanen bagi semua pengunjung, tambahkan datanya ke daftar <b>KELUARGA</b> di berkas <b>docs/index.html</b> pada repo GitHub.</p>
-  </form>
-
-  <p class="catatan" id="ringkasan"></p>
+<nav class="menu" aria-label="Pilih silsilah">
+<button type="button" id="menu-mukhtar">Silsilah<br>H. Mukhtar<small id="jml-mukhtar"></small></button>
+<button type="button" id="menu-syujai">Silsilah<br>H. Syuja'i<small id="jml-syujai"></small></button>
+</nav>
+<section class="pencarian" aria-label="Pencarian anggota keluarga">
+<label for="cari">Cari nama atau nomor silsilah (NIS)</label>
+<div class="baris-cari"><div class="kotak-cari">
+<input id="cari" type="search" autocomplete="off" placeholder="cth. Dudung atau 7.3.4" aria-label="Cari nama atau nomor silsilah">
+<button class="bersih" id="btn-bersih" type="button" aria-label="Bersihkan pencarian">×</button></div>
+<button class="btn-cari" id="btn-cari" type="button">Cari</button></div>
+<div class="hasil-cari" id="hasil-cari" aria-live="polite"></div></section>
+<div id="isi"></div>
+<p class="catatan">Data dari spreadsheet <b>Silsilah Keluarga 2025</b> (tab H. Mukhtar &amp; H. Syuja'i). NIS = Nomor Induk Silsilah. Nomor HP tidak ditampilkan. Bila ada kesalahan penulisan nama, mohon konfirmasi untuk diperbaiki di spreadsheet-nya.</p>
 </main>
-
 <footer>Silsilah Keluarga · dibuat dengan ❤</footer>
-
 <script>
-/* ============================================================
-   DATA KELUARGA — tambahkan anggota permanen di daftar ini.
-   Format: { nomor:"07", nama, peran, lahir:"YYYY-MM-DD",
-             jk:"L"/"P", kelompok:"orangtua"/"anak",
-             lencana:"opsional" }
-   Nomor silsilah unik untuk pencarian; bila dikosongkan,
-   nomor urut berikutnya diberikan otomatis.
-   ============================================================ */
-const KELUARGA = [
-  { nomor:"01", nama:"Dudung Abdul Rohman", peran:"Ayah", lahir:"1985-11-05", jk:"L", kelompok:"orangtua" },
-  { nomor:"02", nama:"Atikah",              peran:"Ibu",  lahir:"1989-05-14", jk:"P", kelompok:"orangtua" },
-  { nomor:"03", nama:"Ahmad Rifqy Rayhan",     peran:"Anak Pertama", lahir:"2010-12-06", jk:"L", kelompok:"anak" },
-  { nomor:"04", nama:"Muhammad Subhan Hanif",  peran:"Anak Kedua",   lahir:"2016-11-11", jk:"L", kelompok:"anak" },
-  { nomor:"05", nama:"Farah Fairuz Fadiyah",   peran:"Anak Ketiga",  lahir:"2020-10-07", jk:"P", kelompok:"anak", lencana:"Kembar" },
-  { nomor:"06", nama:"Fahad Fakhri Fauzan",    peran:"Anak Keempat", lahir:"2020-10-07", jk:"L", kelompok:"anak", lencana:"Kembar" },
-];
-
-const BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
-const HARI  = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
-const PASARAN = ["Legi","Pahing","Pon","Wage","Kliwon"]; // patokan 17 Agu 1945 = Jumat Legi
-const KUNCI = "silsilah-tambahan";
-
-function weton(tgl){
-  const patokan = Date.UTC(1945,7,17);
-  const d = Date.UTC(tgl.getFullYear(), tgl.getMonth(), tgl.getDate());
-  const selisih = Math.round((d - patokan) / 86400000);
-  return HARI[tgl.getDay()] + " " + PASARAN[((selisih % 5) + 5) % 5];
-}
-function umur(tgl){
-  const kini = new Date();
-  let u = kini.getFullYear() - tgl.getFullYear();
-  if (kini.getMonth() < tgl.getMonth() || (kini.getMonth() === tgl.getMonth() && kini.getDate() < tgl.getDate())) u--;
-  return u;
-}
-function inisial(nama){
-  const kata = nama.trim().split(/\s+/);
-  return (kata[0][0] + (kata.length > 1 ? kata[kata.length-1][0] : "")).toUpperCase();
-}
-function aman(teks){
-  return String(teks ?? "").replace(/[&<>"']/g, c =>
-    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-function padNomor(n){ return String(n).padStart(2, "0"); }
-function nilaiNomor(nomor){
-  const n = parseInt(String(nomor || "").replace(/\D/g, ""), 10);
-  return Number.isFinite(n) ? n : 0;
-}
-function muatTambahan(){
-  try { return JSON.parse(localStorage.getItem(KUNCI)) || []; } catch(e){ return []; }
-}
-/* Semua anggota dengan nomor silsilah terisi (inti + tambahan perangkat). */
-function semuaAnggota(){
-  const tambahan = muatTambahan();
-  let berikut = Math.max(0, ...KELUARGA.map(p => nilaiNomor(p.nomor)),
-                            ...tambahan.map(p => nilaiNomor(p.nomor))) + 1;
-  const isi = p => p.nomor ? p : {...p, nomor: padNomor(berikut++)};
-  return {
-    inti: KELUARGA.map(isi),
-    tambahan: tambahan.map(isi),
-  };
-}
-function nomorBerikutnya(){
-  const {inti, tambahan} = semuaAnggota();
-  return padNomor(Math.max(0, ...inti.concat(tambahan).map(p => nilaiNomor(p.nomor))) + 1);
-}
-function kartu(p, bisaHapus, indeks){
-  const tgl = p.lahir ? new Date(p.lahir + "T00:00:00") : null;
-  const detail = tgl
-    ? `Lahir ${tgl.getDate()} ${BULAN[tgl.getMonth()]} ${tgl.getFullYear()}<br>${weton(tgl)} · ${umur(tgl)} tahun`
-    : "";
-  return `<article class="kartu" id="anggota-${aman(p.nomor)}" data-nomor="${aman(p.nomor)}">
-    <span class="nomor">No. Silsilah ${aman(p.nomor)}</span>
-    <div class="avatar${p.jk === "P" ? " perempuan" : ""}">${aman(inisial(p.nama))}</div>
-    <div class="nama">${aman(p.nama)}</div>
-    <div class="peran">${aman(p.peran)}</div>
-    <div class="detail">${detail}</div>
-    ${p.lencana ? `<div class="lencana-wrap"><span class="lencana">${aman(p.lencana)}</span></div>` : ""}
-    ${bisaHapus ? `<button class="hapus" data-hapus="${indeks}" type="button">Hapus</button>` : ""}
-  </article>`;
+const DATA={"mukhtar": [{"nis": "7.1", "nama": "HJ. UMIYAH", "pasangan": "H. Junaedi HR"}, {"nis": "7.1.1", "nama": "YETI HARTATI", "pasangan": "H. Nana"}, {"nis": "7.1.1.1", "nama": "SUPYANI", "pasangan": ""}, {"nis": "7.1.1.1.1", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "7.1.1.2", "nama": "ENGKOS KOSASIH", "pasangan": ""}, {"nis": "7.1.1.2.1", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "7.1.1.3", "nama": "MUHAMAD AL FAUZI", "pasangan": ""}, {"nis": "7.1.2", "nama": "FATAH HIDAYAT", "pasangan": "Ida Rosana"}, {"nis": "7.1.2.1", "nama": "DIAR ROSFA AFFIAH", "pasangan": "Faisal Rachman"}, {"nis": "7.1.2.1.1", "nama": "CLEMIRA DAANIA JAHANARA", "pasangan": ""}, {"nis": "7.1.2.2", "nama": "RIFA NURHIDAYAH", "pasangan": ""}, {"nis": "7.1.2.3", "nama": "MUHAMAD HAFIZ AFRISAL", "pasangan": ""}, {"nis": "7.1.3", "nama": "ZAFARUDIN", "pasangan": "Julaeha"}, {"nis": "7.1.3.1", "nama": "RISKA PURNAMASARI", "pasangan": ""}, {"nis": "7.1.4", "nama": "HASANUDIN", "pasangan": "Maryamah"}, {"nis": "7.1.4.1", "nama": "FITRIANA LESTARI HASAN", "pasangan": ""}, {"nis": "7.1.5", "nama": "SITI KHODIJAH", "pasangan": "Warja"}, {"nis": "7.1.5.1", "nama": "ALFI WIDAD HUMAEROH", "pasangan": ""}, {"nis": "7.1.6", "nama": "IIS KOMARIAH", "pasangan": "Rasmid"}, {"nis": "7.1.6.1", "nama": "DADAN NUGRAHA", "pasangan": ""}, {"nis": "7.1.6.2", "nama": "NITHA PUTERI IRIANI", "pasangan": ""}, {"nis": "7.1.6.3", "nama": "MUHAMAD RIZKY MAULANA", "pasangan": ""}, {"nis": "7.1.7", "nama": "SAEFUDIN", "pasangan": "Ai Fatimatul Zahro"}, {"nis": "7.1.7.1", "nama": "DIMAS AKBAR FIRDAUS", "pasangan": ""}, {"nis": "7.1.7.2", "nama": "TAUFIK AZFAR FIRDAUS", "pasangan": ""}, {"nis": "7.1.7.3", "nama": "YUSUF AUFAR RAHMAN", "pasangan": ""}, {"nis": "7.1.8", "nama": "ZAENAL MUTTAQIN", "pasangan": "Rina Maryani"}, {"nis": "7.1.8.1", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "7.1.9", "nama": "TITI KHOTIMAH", "pasangan": "Dudi Soleh"}, {"nis": "7.1.9.1", "nama": "HANIF FAKHRUL ZAYYAN", "pasangan": ""}, {"nis": "7.1.9.2", "nama": "FAHRI ZULFAN KHAIRY", "pasangan": ""}, {"nis": "7.1.9.3", "nama": "FATHIAN AZZAMY HISYAM", "pasangan": ""}, {"nis": "7.2", "nama": "H. ABD. HAMID", "pasangan": "Hj. Nurhayati"}, {"nis": "7.2.1", "nama": "MUNADI", "pasangan": "Ilmawati"}, {"nis": "7.2.1.1", "nama": "NAUFAL ALI HAMID", "pasangan": ""}, {"nis": "7.2.1.2", "nama": "MUHAMMAD NABIL HAMID", "pasangan": ""}, {"nis": "7.2.1.3", "nama": "MUHAMMAD NAZHEEF HAMID", "pasangan": ""}, {"nis": "7.2.2", "nama": "ROHIMAH", "pasangan": "Jayanudin"}, {"nis": "7.2.2.1", "nama": "NADYA SHALIHA HAMID", "pasangan": ""}, {"nis": "7.2.2.2", "nama": "NAILA SHAFIA HAMID", "pasangan": ""}, {"nis": "7.2.2.3", "nama": "MUHAMMAD NAWAL HAMID", "pasangan": ""}, {"nis": "7.2.3", "nama": "AHMAD JUAENI", "pasangan": "Lia Badria"}, {"nis": "7.2.3.1", "nama": "AVEROUZ NASSER HAMID", "pasangan": ""}, {"nis": "7.2.3.2", "nama": "DIANDRA ALISHA HAMID", "pasangan": ""}, {"nis": "7.2.3.3", "nama": "KHAIRA MUMTAZA HAMID", "pasangan": ""}, {"nis": "7.2.4", "nama": "MUSTOFA", "pasangan": "Nia K"}, {"nis": "7.2.4.1", "nama": "NAURATUL UFAIRAH HAMID", "pasangan": ""}, {"nis": "7.2.4.2", "nama": "MUHAMMADNAJIB MUSYAFFA HAMID", "pasangan": ""}, {"nis": "7.2.4.3", "nama": "MUHAMMAD NAJRIL SYAFIQ HAMID", "pasangan": ""}, {"nis": "7.3", "nama": "DARWIS/H.ABDULLAH", "pasangan": "Hj. Juhariyah"}, {"nis": "7.3.1", "nama": "MUHAMAD YUSUF", "pasangan": "Yuyun Nurjanah"}, {"nis": "7.3.1.1", "nama": "NISA EL-ASHRY", "pasangan": ""}, {"nis": "7.3.1.2", "nama": "HASNA HUWAIDA", "pasangan": ""}, {"nis": "7.3.1.3", "nama": "MUHAMMAD SYAKUUR MUNAWWAR", "pasangan": ""}, {"nis": "7.3.2", "nama": "KULSUM", "pasangan": "Saiful Hayat"}, {"nis": "7.3.2.1", "nama": "AZMI SYARIEF ABDULLAH", "pasangan": ""}, {"nis": "7.3.2.2", "nama": "ALIA SALMA AZ-ZUHRA", "pasangan": ""}, {"nis": "7.3.2.3", "nama": "AISYAH SHAFIA AZZAHRA", "pasangan": ""}, {"nis": "7.3.3", "nama": "LIA AMALIA", "pasangan": "Ade Dadang Setiawan"}, {"nis": "7.3.3.1", "nama": "ARIFA FAALIHA HANUUN", "pasangan": ""}, {"nis": "7.3.3.2", "nama": "ATHIIFA FITRIA HUMAIRA", "pasangan": ""}, {"nis": "7.3.4", "nama": "DUDUNG ABDURRAHMAN", "pasangan": "Atikah"}, {"nis": "7.3.4.1", "nama": "AHMAD RIFQY RAYHAN", "pasangan": ""}, {"nis": "7.3.4.2", "nama": "MUHAMMAD SUBHAN HANIF", "pasangan": ""}, {"nis": "7.3.4.3", "nama": "FARAH FAIRUZ FADIAH", "pasangan": ""}, {"nis": "7.3.4.4", "nama": "FAHAD FAKHRI FAUZAN", "pasangan": ""}, {"nis": "7.4", "nama": "HJ. JAENAH", "pasangan": "H. M. Bajuri"}, {"nis": "7.4.1", "nama": "WAWAN", "pasangan": "H. Sulaeman"}, {"nis": "7.4.2", "nama": "SALAMAH", "pasangan": "Nasrudin"}, {"nis": "7.4.2.1", "nama": "DICKY NOVAN HIDAYAT bin Sulaeman", "pasangan": ""}, {"nis": "7.4.2.1.1", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "7.4.2.1.2", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "7.4.2.2", "nama": "FIKRI RAMADANI", "pasangan": ""}, {"nis": "7.4.2.2.1", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "7.4.2.3", "nama": "ROMI MAULID AZHARI", "pasangan": ""}, {"nis": "7.4.3", "nama": "FATIMAH", "pasangan": "Ahmad Gozali"}, {"nis": "7.4.3.1", "nama": "SILMI ANDINI", "pasangan": "Edi"}, {"nis": "7.4.3.2", "nama": "AINUN NISA AZKIYA", "pasangan": "Ahmad Gozali"}, {"nis": "7.4.4", "nama": "RUKOYAH", "pasangan": "Rusnadi"}, {"nis": "7.4.4.1", "nama": "M. RIZKY APRIYANA", "pasangan": "Rusnadi"}, {"nis": "7.4.4.2", "nama": "YASMIN ASY-SYIFA", "pasangan": "Rusnadi"}, {"nis": "7.5", "nama": "HJ. SAODAH", "pasangan": "H. Sarna"}, {"nis": "7.6", "nama": "HJ. AISYAH binti H. Abdullah", "pasangan": "H. Abdurrohman"}, {"nis": "7.6.1", "nama": "HILAL HILMAN SYAH", "pasangan": "ERDANIA RATNA NINGRUM"}, {"nis": "7.6.1.1", "nama": "ZEIN ABDILLAH", "pasangan": ""}, {"nis": "7.6.1.2", "nama": "ZAKY MUHAMMAD", "pasangan": ""}, {"nis": "7.6.1.3", "nama": "ZAID RAFIQ", "pasangan": ""}, {"nis": "7.6.2", "nama": "RIZALDI SAEFUL ROMAN", "pasangan": ""}, {"nis": "7.6.3", "nama": "AKMAL TAUFIQ AL-RAHMAN", "pasangan": ""}], "syujai": [{"nis": "1.1", "nama": "HJ. HANIFAH", "pasangan": "H. Syuja'i"}, {"nis": "1.1.1", "nama": "H. UPAR", "pasangan": ""}, {"nis": "1.1.2", "nama": "AMSOR", "pasangan": ""}, {"nis": "1.1.3", "nama": "NUR JANNAH", "pasangan": "H. Aman"}, {"nis": "1.1.3.1", "nama": "BANI", "pasangan": ""}, {"nis": "1.1.3.2", "nama": "SOLIHIN", "pasangan": ""}, {"nis": "1.1.3.3", "nama": "MUHAMMAD FATONI", "pasangan": ""}, {"nis": "1.1.3.4", "nama": "MANARUL HIDAYAT", "pasangan": ""}, {"nis": "1.1.4", "nama": "H. AAN", "pasangan": ""}, {"nis": "1.1.5", "nama": "H. SAEPUDIN", "pasangan": ""}, {"nis": "1.1.5.1", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.1.5.2", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.1.5.3", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.1.5.4", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.2", "nama": "HJ. MARKONAH", "pasangan": ""}, {"nis": "1.2.1", "nama": "DIYAH", "pasangan": ""}, {"nis": "1.2.1.1", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.2.1.2", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.2.2", "nama": "H. TONO", "pasangan": ""}, {"nis": "1.2.2.1", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.2.2.2", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.2.3", "nama": "HJ. AAH", "pasangan": ""}, {"nis": "1.2.3.1", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.2.3.2", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.2.4", "nama": "ENGKOY", "pasangan": ""}, {"nis": "1.2.4.1", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.2.4.2", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.3", "nama": "H. UMAR", "pasangan": ""}, {"nis": "1.3.1", "nama": "OOT", "pasangan": ""}, {"nis": "1.3.1.1", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.3.1.2", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.4", "nama": "H. CASWIN", "pasangan": "H. Syuja'i"}, {"nis": "1.5", "nama": "HJ. DASIAH", "pasangan": "H. Syuja'i"}, {"nis": "1.6", "nama": "H. ABDURROHMAN", "pasangan": ""}, {"nis": "1.6.1", "nama": "H. YAYAN  ROYANA", "pasangan": ""}, {"nis": "1.6.2", "nama": "HJ. YUYUN NUR JANNAH", "pasangan": "H. Muhammad Yusuf"}, {"nis": "1.6.3", "nama": "YEYEN NUR AENI", "pasangan": ""}, {"nis": "1.6.4", "nama": "NAHDUDIN", "pasangan": ""}, {"nis": "1.7", "nama": "SITI MAEMUNAH", "pasangan": "H. Syuja'i"}, {"nis": "1.8", "nama": "HJ. JUHARIYAH", "pasangan": ""}, {"nis": "1.8.1", "nama": "H. M. YUSUF", "pasangan": "Hj. Yuyun Nur Jannah"}, {"nis": "1.8.1.1", "nama": "NISA EL ASRY", "pasangan": ""}, {"nis": "1.8.1.2", "nama": "HASNA HUAIDA", "pasangan": ""}, {"nis": "1.8.1.3", "nama": "MUHAMMAD SYAKUR MUNAWAR", "pasangan": ""}, {"nis": "1.8.2", "nama": "KULSUM", "pasangan": "Saeful Hidayat"}, {"nis": "1.8.2.1", "nama": "AZMI SYARIF ABDULLAH", "pasangan": ""}, {"nis": "1.8.2.2", "nama": "ALIA SALMA AZZUHRA", "pasangan": ""}, {"nis": "1.8.2.3", "nama": "AISYAH", "pasangan": ""}, {"nis": "1.8.3", "nama": "HJ. LIA AMALIA", "pasangan": "H. Ade Dadang Setiawan"}, {"nis": "1.8.3.1", "nama": "ARIFA FALIHA HANUN", "pasangan": ""}, {"nis": "1.8.3.2", "nama": "ATHIIFA FITRIA HUMAIRA", "pasangan": ""}, {"nis": "1.8.4", "nama": "DUDUNG ABDUL ROHMAN", "pasangan": "Atikah"}, {"nis": "1.8.4.1", "nama": "AHMAD RIFQY RAIHAN", "pasangan": ""}, {"nis": "1.8.4.2", "nama": "MUHAMMAD SUBHAN HANIF", "pasangan": ""}, {"nis": "1.8.4.3", "nama": "FAHAD FAKHRI FAUZAN", "pasangan": ""}, {"nis": "1.8.4.4", "nama": "FARAH FAIRUZ FADIAH", "pasangan": ""}, {"nis": "1.9", "nama": "HJ. DAMINAH", "pasangan": ""}, {"nis": "1.9.1", "nama": "NUNUNG NURHAYATI", "pasangan": "Apay"}, {"nis": "1.9.1.1", "nama": "RAKA", "pasangan": ""}, {"nis": "1.9.1.2", "nama": "(belum terdata)", "pasangan": ""}]};
+const INFO={
+ mukhtar:{judul:"H. Mukhtar",kepala:"RAITAM (H. MUKHTAR) BIN ARSIM",detail:"Menikah dengan HJ. HAPSYAH binti H. Abdul Karim<br>Anak ke-7 Aki Suta (Arsim) bin Aki Suti · data tahun 1988"},
+ syujai:{judul:"H. Syuja'i",kepala:"H. SYUJA'I BIN H. TARWA",detail:"Menikah dengan HJ. RUKOYAH binti H. Dari<br>Anak pertama H. Tarwa · data tahun 2025"}
+};
+let aktif="mukhtar";
+const $=id=>document.getElementById(id);
+const aman=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dalam=nis=>nis.split(".").length-2;
+function kartu(p){
+ const belum=p.nama.startsWith("(");
+ return `<div class="anggota" id="a-${aktif}-${p.nis.replaceAll(".","-")}" data-nis="${p.nis}" style="--dalam:${dalam(p.nis)}">
+ <span class="nis">${p.nis}</span><span class="nama${belum?" belum":""}">${aman(p.nama)}</span>
+ ${p.pasangan?`<div class="pasangan">Menikah dengan / bin / binti: ${aman(p.pasangan)}</div>`:""}</div>`;
 }
 function tampil(){
-  const {inti, tambahan} = semuaAnggota();
-  const ortu = inti.filter(p => p.kelompok === "orangtua");
-  document.getElementById("orang-tua").innerHTML =
-    ortu.map(p => kartu(p)).join('<div class="penghubung" aria-hidden="true"></div>');
-  const anak = inti.filter(p => p.kelompok === "anak");
-  document.getElementById("anak-anak").innerHTML =
-    anak.map(p => `<div class="anak-wrap">${kartu(p)}</div>`).join("") +
-    tambahan.map((p,i) => `<div class="anak-wrap">${kartu(p, true, i)}</div>`).join("");
-  document.getElementById("ringkasan").textContent =
-    `Keluarga inti: ${ortu.length} orang tua dan ${anak.length} anak` +
-    (tambahan.length ? `, ditambah ${tambahan.length} anggota dari perangkat ini.` : ".");
-  document.querySelectorAll("[data-hapus]").forEach(b => b.onclick = () => {
-    const t = muatTambahan(); t.splice(+b.dataset.hapus, 1);
-    localStorage.setItem(KUNCI, JSON.stringify(t)); tampil(); perbaruiPencarian(false);
-  });
+ const d=DATA[aktif],info=INFO[aktif];
+ $("menu-mukhtar").classList.toggle("aktif",aktif==="mukhtar");
+ $("menu-syujai").classList.toggle("aktif",aktif==="syujai");
+ const cabang={};
+ d.forEach(p=>{const k=p.nis.split(".").slice(0,2).join(".");(cabang[k]??=[]).push(p)});
+ let h=`<div class="kepala"><div class="nama">${info.kepala}</div><div class="detail">${info.detail}</div></div>
+ <p class="ringkasan">${d.length} anggota terdata dalam ${Object.keys(cabang).length} cabang keturunan</p>`;
+ for(const[k,anggota]of Object.entries(cabang)){
+   const induk=anggota[0];
+   h+=`<details class="cabang" open><summary><span class="nis">${k}</span><span>${aman(induk.nama)}</span><span class="jumlah">${anggota.length} orang</span><span class="panah">▶</span></summary>${anggota.map(kartu).join("")}</details>`;
+ }
+ $("isi").innerHTML=h;
 }
-
-/* ---------- pencarian nama / nomor silsilah ---------- */
-function normal(teks){
-  return String(teks || "").toLowerCase().normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+$("jml-mukhtar").textContent=DATA.mukhtar.length+" anggota terdata";
+$("jml-syujai").textContent=DATA.syujai.length+" anggota terdata";
+$("menu-mukhtar").onclick=()=>{aktif="mukhtar";tampil();perbarui(false)};
+$("menu-syujai").onclick=()=>{aktif="syujai";tampil();perbarui(false)};
+/* pencarian di kedua silsilah */
+const normal=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9.]+/g," ").trim();
+let hasil=[];
+function cariSemua(q){
+ const nq=normal(q); if(!nq)return[];
+ const out=[];
+ for(const kunci of["mukhtar","syujai"])for(const p of DATA[kunci]){
+   const nisCocok=/^[\d.]+$/.test(nq)&&(p.nis===nq||p.nis.startsWith(nq+".")||p.nis.startsWith(nq));
+   if(nisCocok||normal(p.nama).includes(nq)||normal(p.pasangan).includes(nq))
+     out.push({...p,silsilah:kunci,skor:p.nis===nq?0:normal(p.nama).startsWith(nq)?1:2});
+ }
+ return out.sort((a,b)=>a.skor-b.skor).slice(0,10);
 }
-function cocokPencarian(p, kata){
-  const q = normal(kata);
-  if (!q) return false;
-  if (/^\d+$/.test(q)){
-    // "5" dan "05" sama-sama menemukan nomor 05; "0" menampilkan 01–09.
-    return nilaiNomor(p.nomor) === parseInt(q, 10) || String(p.nomor).startsWith(q);
-  }
-  return normal(p.nama).includes(q) || normal(p.peran).includes(q);
+function perbarui(tampilkan=true){
+ const q=$("cari").value.trim();
+ $("btn-bersih").classList.toggle("tampil",!!q);
+ hasil=q?cariSemua(q):[];
+ document.querySelectorAll(".anggota").forEach(el=>
+   el.classList.toggle("cocok",hasil.some(p=>p.silsilah===aktif&&p.nis===el.dataset.nis)));
+ if(!tampilkan)return;
+ const box=$("hasil-cari");
+ if(!q){box.classList.remove("tampil");box.innerHTML="";return}
+ box.innerHTML=hasil.length?hasil.map((p,i)=>`<button class="hasil-item" type="button" data-i="${i}">
+  <span class="hasil-nomor">${p.nis}</span><span class="hasil-teks">${aman(p.nama)}
+  <span class="hasil-peran">Silsilah ${INFO[p.silsilah].judul}${p.pasangan?" · "+aman(p.pasangan):""}</span></span></button>`).join("")
+  :`<div class="hasil-kosong">Tidak ditemukan di kedua silsilah. Coba nama lain atau NIS-nya.</div>`;
+ box.classList.add("tampil");
+ box.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>lompat(hasil[+b.dataset.i]));
 }
-function peringkat(p, kata){
-  const q = normal(kata);
-  if (/^\d+$/.test(q) && nilaiNomor(p.nomor) === parseInt(q, 10)) return 0;
-  if (normal(p.nama).startsWith(q)) return 1;
-  return 2;
+function lompat(p){
+ if(!p)return;
+ if(p.silsilah!==aktif){aktif=p.silsilah;tampil()}
+ $("hasil-cari").classList.remove("tampil");
+ const el=document.getElementById(`a-${aktif}-${p.nis.replaceAll(".","-")}`);
+ if(!el)return;
+ const det=el.closest("details"); if(det)det.open=true;
+ document.querySelectorAll(".anggota.terpilih").forEach(e=>e.classList.remove("terpilih"));
+ el.classList.add("terpilih");
+ el.scrollIntoView({behavior:"smooth",block:"center"});
+ setTimeout(()=>el.classList.remove("terpilih"),2600);
 }
-const inputCari = document.getElementById("cari");
-const hasilCari = document.getElementById("hasil-cari");
-const btnBersih = document.getElementById("btn-bersih");
-let hasilTerakhir = [];
-
-function sorotHasil(){
-  const nomorCocok = new Set(hasilTerakhir.map(p => String(p.nomor)));
-  document.querySelectorAll(".kartu").forEach(k =>
-    k.classList.toggle("cocok", nomorCocok.has(k.dataset.nomor)));
-}
-function perbaruiPencarian(tampilkanHasil = true){
-  const kata = inputCari.value.trim();
-  btnBersih.classList.toggle("tampil", !!kata);
-  if (!kata){
-    hasilTerakhir = [];
-    hasilCari.classList.remove("tampil");
-    hasilCari.innerHTML = "";
-    sorotHasil();
-    return;
-  }
-  const {inti, tambahan} = semuaAnggota();
-  hasilTerakhir = inti.concat(tambahan)
-    .filter(p => cocokPencarian(p, kata))
-    .sort((a,b) => peringkat(a,kata) - peringkat(b,kata) ||
-                   nilaiNomor(a.nomor) - nilaiNomor(b.nomor))
-    .slice(0, 8);
-  sorotHasil();
-  if (!tampilkanHasil) return;
-  hasilCari.innerHTML = hasilTerakhir.length
-    ? hasilTerakhir.map(p => `<button class="hasil-item" type="button" data-ke="${aman(p.nomor)}">
-        <span class="hasil-nomor">${aman(p.nomor)}</span>
-        <span class="hasil-teks">${aman(p.nama)}<span class="hasil-peran">${aman(p.peran)}</span></span>
-      </button>`).join("")
-    : `<div class="hasil-kosong">Tidak ditemukan. Coba nama lain atau nomor silsilahnya.</div>`;
-  hasilCari.classList.add("tampil");
-  hasilCari.querySelectorAll("[data-ke]").forEach(b =>
-    b.onclick = () => lompatKe(b.dataset.ke));
-}
-function lompatKe(nomor){
-  const kartuEl = document.getElementById("anggota-" + nomor);
-  if (!kartuEl) return;
-  hasilCari.classList.remove("tampil");
-  document.querySelectorAll(".kartu.terpilih").forEach(k => k.classList.remove("terpilih"));
-  kartuEl.classList.add("terpilih");
-  kartuEl.scrollIntoView({behavior:"smooth", block:"center"});
-  setTimeout(() => kartuEl.classList.remove("terpilih"), 2600);
-}
-inputCari.addEventListener("input", () => perbaruiPencarian(true));
-inputCari.addEventListener("keydown", e => {
-  if (e.key === "Enter"){ e.preventDefault(); if (hasilTerakhir[0]) lompatKe(hasilTerakhir[0].nomor); }
-  if (e.key === "Escape"){ inputCari.value = ""; perbaruiPencarian(true); }
+$("cari").addEventListener("input",()=>perbarui(true));
+$("cari").addEventListener("keydown",e=>{
+ if(e.key==="Enter"){e.preventDefault();lompat(hasil[0])}
+ if(e.key==="Escape"){$("cari").value="";perbarui(true)}
 });
-document.getElementById("btn-cari").onclick = () => {
-  perbaruiPencarian(true);
-  if (hasilTerakhir[0]) lompatKe(hasilTerakhir[0].nomor);
-};
-btnBersih.onclick = () => { inputCari.value = ""; perbaruiPencarian(true); inputCari.focus(); };
-
+$("btn-cari").onclick=()=>{perbarui(true);lompat(hasil[0])};
+$("btn-bersih").onclick=()=>{$("cari").value="";perbarui(true);$("cari").focus()};
 tampil();
-
-const form = document.getElementById("form-tambah");
-document.getElementById("btn-tambah").onclick = () => {
-  form.classList.toggle("tampil");
-  if (form.classList.contains("tampil")) form.scrollIntoView({behavior:"smooth"});
-};
-form.onsubmit = e => {
-  e.preventDefault();
-  const nama = document.getElementById("f-nama").value.trim();
-  if (!nama) return;
-  const t = muatTambahan();
-  const anggotaBaru = { nomor:nomorBerikutnya(), nama,
-           peran:document.getElementById("f-peran").value,
-           lahir:document.getElementById("f-lahir").value,
-           jk:document.getElementById("f-jk").value, kelompok:"anak" };
-  t.push(anggotaBaru);
-  localStorage.setItem(KUNCI, JSON.stringify(t));
-  form.reset(); form.classList.remove("tampil"); tampil();
-  inputCari.value = anggotaBaru.nomor; perbaruiPencarian(false);
-  lompatKe(anggotaBaru.nomor);
-};
-</script>
-</body>
-</html>
+</script></body></html>

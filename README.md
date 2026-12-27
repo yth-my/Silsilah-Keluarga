@@ -1,31 +1,29 @@
 # Silsilah Keluarga
 
-Pohon silsilah keluarga Kang & Atikah beserta anak-anaknya, dalam bentuk
-halaman web yang rapi dibuka di HP — dan proyek Android yang siap
-di-build menjadi APK offline (build-nya nanti, atas permintaan Kang).
+Silsilah keluarga besar Tanjungsari Timur, Subang, dalam bentuk halaman web
+yang rapi dibuka di HP — dan proyek Android yang siap di-build menjadi APK
+offline (build-nya nanti, atas permintaan Kang).
 
-Tanpa NIK dan alamat rinci — hanya nama, hubungan keluarga, dan tanggal
-lahir.
+Ada **2 menu** di bagian atas halaman, pengguna memilih ingin melihat:
 
-## Isi
+- **Silsilah H. Mukhtar** — Raitam (H. Mukhtar) bin Arsim & Hj. Hapsyah,
+  89 anggota terdata (83 bernama, 6 NIS belum terdata namanya) dalam
+  6 cabang keturunan (NIS 7.1–7.6). Data tahun 1988.
+- **Silsilah H. Syuja'i** — H. Syuja'i bin H. Tarwa & Hj. Rukoyah,
+  60 anggota terdata (45 bernama, 15 NIS belum terdata namanya) dalam
+  9 cabang keturunan (NIS 1.1–1.9). Data tahun 2025.
 
-- **Ayah** — Dudung Abdul Rohman, lahir 5 November 1985 (Selasa Legi)
-- **Ibu** — Atikah, lahir 14 Mei 1989 (Minggu Pahing)
-- **Anak-anak**
-  - Ahmad Rifqy Rayhan — 6 Desember 2010
-  - Muhammad Subhan Hanif — 11 November 2016
-  - Farah Fairuz Fadiyah — 7 Oktober 2020 (kembar)
-  - Fahad Fakhri Fauzan — 7 Oktober 2020 (kembar)
+Sumber data: spreadsheet **Silsilah Keluarga 2025**, tab `H. Mukhtar` dan
+`H. Syuja'i`. Tiap anggota menampilkan NIS (Nomor Induk Silsilah), nama,
+dan pasangan/bin/binti bila terdata, tersusun menjorok mengikuti generasi
+dan dikelompokkan per cabang yang bisa dibuka-tutup. **Nomor HP dari
+spreadsheet tidak ditampilkan** karena repo ini publik.
 
-Tiap kartu menampilkan nomor silsilah, avatar inisial, nama, peran, tanggal
-lahir, weton, dan umur yang dihitung otomatis. Tema hijau-emas, mode gelap
-mengikuti pengaturan HP.
-
-Layout-nya responsif dan seimbang di HP: Ayah–Ibu dua kartu sama lebar,
-anak-anak tersusun 2×2 sama lebar di layar HP dan 4 sejajar di layar lebar,
-tanpa gulir menyamping. Di bagian atas ada pencarian nama atau nomor
-silsilah (mis. "Farah", "5", atau "05") — kartu yang cocok disorot, dan
-mengetuk hasil pencarian menggulir halaman ke kartu tersebut.
+Layout-nya responsif dan seimbang di HP tanpa gulir menyamping, tema
+hijau-emas, mode gelap mengikuti pengaturan HP. Di bagian atas ada
+pencarian nama atau NIS (mis. "Dudung" atau "7.3.4") yang mencari di
+**kedua** silsilah — mengetuk hasil pencarian berpindah menu bila perlu,
+lalu menggulir halaman ke anggota tersebut.
 
 ## Versi web (GitHub Pages)
 
@@ -42,26 +40,12 @@ privat lagi akan mematikan link Pages-nya.
 
 Sumber versi web: `docs/index.html` (+ `docs/.nojekyll`).
 
-## Menambah anggota
+## Memperbarui data
 
-- **Dari halaman web:** tombol "＋ Tambah Anggota Keluarga" — tersimpan di
-  perangkat yang mengisi saja (localStorage), tidak terlihat pengunjung
-  lain, dan otomatis mendapat nomor silsilah berikutnya.
-- **Permanen untuk semua pengunjung:** tambahkan data ke daftar `KELUARGA`
-  di `docs/index.html`, formatnya:
-
-  ```js
-  { nomor:"07", nama:"Nama Lengkap", peran:"Anak", lahir:"YYYY-MM-DD", jk:"L", kelompok:"anak" },
-  ```
-
-  `nomor` adalah nomor silsilah unik untuk pencarian (bila dikosongkan,
-  nomor urut berikutnya diberikan otomatis), `kelompok` diisi `"orangtua"`
-  atau `"anak"`, `jk` diisi `"L"` atau `"P"`, dan `lencana` boleh ditambah
-  bila perlu (mis. `"Kembar"`). Tanggal lahir, weton, dan umur dihitung
-  otomatis di halaman.
-
-Setelah mengubah `docs/index.html`, salin ulang ke
-`android/assets/index.html` supaya versi APK nanti isinya sama.
+Perbaiki/tambah data di spreadsheet **Silsilah Keluarga 2025** (tab
+`H. Mukhtar` / `H. Syuja'i`), lalu data di halaman web (`DATA` di
+`docs/index.html`, disalin sama persis ke `android/assets/index.html`)
+perlu diperbarui mengikuti spreadsheet-nya.
 
 ## Versi Android / APK (siap build, belum di-build)
 
