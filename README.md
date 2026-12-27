@@ -25,6 +25,15 @@ pencarian nama atau NIS (mis. "Dudung" atau "7.3.4") yang mencari di
 **kedua** silsilah — mengetuk hasil pencarian berpindah menu bila perlu,
 lalu menggulir halaman ke anggota tersebut.
 
+Setiap tahap/generasi dibedakan warnanya (Kepala cokelat-emas, Generasi 1
+hijau, 2 biru, 3 ungu, 4 merah muda, 5+ teal) pada lencana NIS, garis
+kiri, dan latar kartu, lengkap dengan legenda warna. Tiap anggota (dan
+kepala silsilah) punya tombol **+** untuk menambah anak (NIS berikutnya
+otomatis) atau melengkapi/mengubah data yang belum terdata. Tambahan itu
+tersimpan di perangkat pengisi saja (localStorage), tidak mengubah
+spreadsheet dan tidak terlihat pengguna lain — untuk permanen bagi semua,
+perbarui spreadsheet-nya.
+
 ## Versi web (GitHub Pages)
 
 https://yth-my.github.io/Silsilah-Keluarga/

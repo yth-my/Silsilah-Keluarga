@@ -60,6 +60,41 @@ details.cabang[open]>summary .panah{transform:rotate(90deg)}
 .anggota .pasangan{color:var(--redup);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
 .belum{color:var(--redup);font-style:italic}
 .catatan{color:var(--redup);font-size:12.5px;line-height:1.6;margin-top:18px;text-align:center}
+
+/* warna per generasi */
+:root{--g0:#b45309;--g1:#15803d;--g2:#1d4ed8;--g3:#7c3aed;--g4:#db2777;--g5:#0f766e}
+.legenda{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 2px}
+.legenda span{font-size:11.5px;font-weight:700;border:1.5px solid;border-radius:999px;padding:2px 9px;background:var(--kartu)}
+.legenda .lg0{color:var(--g0);border-color:var(--g0)}.legenda .lg1{color:var(--g1);border-color:var(--g1)}
+.legenda .lg2{color:var(--g2);border-color:var(--g2)}.legenda .lg3{color:var(--g3);border-color:var(--g3)}
+.legenda .lg4{color:var(--g4);border-color:var(--g4)}.legenda .lg5{color:var(--g5);border-color:var(--g5)}
+.anggota{--gen:var(--g1)}
+.anggota.g0{--gen:var(--g0)}.anggota.g1{--gen:var(--g1)}.anggota.g2{--gen:var(--g2)}
+.anggota.g3{--gen:var(--g3)}.anggota.g4{--gen:var(--g4)}.anggota.g5{--gen:var(--g5)}
+.anggota::before{border-left:3px solid var(--gen)}
+.anggota .nis{color:#fff;background:var(--gen);border-color:var(--gen)}
+.anggota{background:color-mix(in srgb,var(--gen) 6%,transparent)}
+details.cabang>summary .nis{color:#fff;background:var(--g1);border-color:var(--g1)}
+.kepala{border-color:var(--g0);background:color-mix(in srgb,var(--g0) 8%,var(--kartu))}
+.tambah{float:right;width:34px;height:34px;margin:-4px -2px 4px 8px;border-radius:50%;border:1.5px solid var(--gen,var(--hijau2));background:var(--kartu);color:var(--gen,var(--hijau2));font-size:20px;font-weight:800;line-height:1;cursor:pointer}
+.tambah:active{background:var(--gen,var(--hijau2));color:#fff}
+.kepala .tambah{--gen:var(--g0)}
+.lencana-lokal{font-size:10.5px;font-weight:700;color:var(--emas-tua);border:1px solid var(--emas);border-radius:999px;padding:0 7px;margin-left:6px;vertical-align:2px}
+/* form tambah/lengkapi */
+dialog#form-anggota{border:1.5px solid var(--emas);border-radius:18px;background:var(--kartu);color:var(--teks);width:min(440px,calc(100vw - 28px));padding:18px}
+dialog#form-anggota::backdrop{background:rgba(0,0,0,.45)}
+dialog#form-anggota h2{margin:0 0 4px;font-size:18px}
+dialog#form-anggota .ket{color:var(--redup);font-size:13px;line-height:1.55;margin:0 0 12px}
+dialog#form-anggota label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}
+dialog#form-anggota input[type=text]{width:100%;height:46px;padding:10px 12px;border:1.5px solid var(--garis);border-radius:11px;font-size:16px;background:var(--bg);color:var(--teks);outline:none}
+dialog#form-anggota input[type=text]:focus{border-color:var(--emas)}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mode label{margin:0;border:1.5px solid var(--garis);border-radius:11px;padding:10px;cursor:pointer;font-weight:600}
+.mode input{accent-color:var(--hijau2)}
+.form-tombol{display:flex;gap:8px;margin-top:16px}
+.form-tombol button{flex:1;height:46px;border-radius:11px;font-size:15px;font-weight:700;cursor:pointer}
+.btn-simpan{border:0;background:var(--hijau2);color:#fff}
+.btn-batal{border:1.5px solid var(--garis);background:none;color:var(--teks)}
 footer{text-align:center;color:var(--redup);font-size:12.5px;padding:6px 16px 26px}
 </style></head><body class="belum-pilih">
 <header><div class="ornamen">❖ ❖ ❖</div><h1>Silsilah Keluarga</h1>
@@ -80,20 +115,48 @@ footer{text-align:center;color:var(--redup);font-size:12.5px;padding:6px 16px 26
 <p class="catatan">Data dari spreadsheet <b>Silsilah Keluarga 2025</b> (tab H. Mukhtar &amp; H. Syuja'i). NIS = Nomor Induk Silsilah. Nomor HP tidak ditampilkan. Bila ada kesalahan penulisan nama, mohon konfirmasi untuk diperbaiki di spreadsheet-nya.</p>
 </main>
 <footer>Silsilah Keluarga · dibuat dengan ❤</footer>
+<dialog id="form-anggota" aria-labelledby="form-judul">
+<h2 id="form-judul">Tambah Anggota</h2>
+<p class="ket" id="form-ket"></p>
+<div class="mode" id="form-mode">
+<label><input type="radio" name="mode" value="anak" checked> Tambah anak</label>
+<label><input type="radio" name="mode" value="lengkapi"> Lengkapi / ubah data ini</label>
+</div>
+<label for="form-nama">Nama</label>
+<input type="text" id="form-nama" autocomplete="off" placeholder="Nama anggota">
+<label for="form-pasangan">Menikah dengan / bin / binti (boleh kosong)</label>
+<input type="text" id="form-pasangan" autocomplete="off" placeholder="Nama pasangan / ayah">
+<p class="ket" style="margin-top:12px">Tersimpan di <b>perangkat ini saja</b> — tidak mengubah spreadsheet dan tidak terlihat pengguna lain. Untuk permanen bagi semua, sampaikan datanya untuk diperbarui di spreadsheet.</p>
+<div class="form-tombol"><button type="button" class="btn-batal" id="form-batal">Batal</button>
+<button type="button" class="btn-simpan" id="form-simpan">Simpan</button></div>
+</dialog>
 <script>
 const DATA={"mukhtar": [{"nis": "7.1", "nama": "HJ. UMIYAH", "pasangan": "H. Junaedi HR"}, {"nis": "7.1.1", "nama": "YETI HARTATI", "pasangan": "H. Nana"}, {"nis": "7.1.1.1", "nama": "SUPYANI", "pasangan": ""}, {"nis": "7.1.1.1.1", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "7.1.1.2", "nama": "ENGKOS KOSASIH", "pasangan": ""}, {"nis": "7.1.1.2.1", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "7.1.1.3", "nama": "MUHAMAD AL FAUZI", "pasangan": ""}, {"nis": "7.1.2", "nama": "FATAH HIDAYAT", "pasangan": "Ida Rosana"}, {"nis": "7.1.2.1", "nama": "DIAR ROSFA AFFIAH", "pasangan": "Faisal Rachman"}, {"nis": "7.1.2.1.1", "nama": "CLEMIRA DAANIA JAHANARA", "pasangan": ""}, {"nis": "7.1.2.2", "nama": "RIFA NURHIDAYAH", "pasangan": ""}, {"nis": "7.1.2.3", "nama": "MUHAMAD HAFIZ AFRISAL", "pasangan": ""}, {"nis": "7.1.3", "nama": "ZAFARUDIN", "pasangan": "Julaeha"}, {"nis": "7.1.3.1", "nama": "RISKA PURNAMASARI", "pasangan": ""}, {"nis": "7.1.4", "nama": "HASANUDIN", "pasangan": "Maryamah"}, {"nis": "7.1.4.1", "nama": "FITRIANA LESTARI HASAN", "pasangan": ""}, {"nis": "7.1.5", "nama": "SITI KHODIJAH", "pasangan": "Warja"}, {"nis": "7.1.5.1", "nama": "ALFI WIDAD HUMAEROH", "pasangan": ""}, {"nis": "7.1.6", "nama": "IIS KOMARIAH", "pasangan": "Rasmid"}, {"nis": "7.1.6.1", "nama": "DADAN NUGRAHA", "pasangan": ""}, {"nis": "7.1.6.2", "nama": "NITHA PUTERI IRIANI", "pasangan": ""}, {"nis": "7.1.6.3", "nama": "MUHAMAD RIZKY MAULANA", "pasangan": ""}, {"nis": "7.1.7", "nama": "SAEFUDIN", "pasangan": "Ai Fatimatul Zahro"}, {"nis": "7.1.7.1", "nama": "DIMAS AKBAR FIRDAUS", "pasangan": ""}, {"nis": "7.1.7.2", "nama": "TAUFIK AZFAR FIRDAUS", "pasangan": ""}, {"nis": "7.1.7.3", "nama": "YUSUF AUFAR RAHMAN", "pasangan": ""}, {"nis": "7.1.8", "nama": "ZAENAL MUTTAQIN", "pasangan": "Rina Maryani"}, {"nis": "7.1.8.1", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "7.1.9", "nama": "TITI KHOTIMAH", "pasangan": "Dudi Soleh"}, {"nis": "7.1.9.1", "nama": "HANIF FAKHRUL ZAYYAN", "pasangan": ""}, {"nis": "7.1.9.2", "nama": "FAHRI ZULFAN KHAIRY", "pasangan": ""}, {"nis": "7.1.9.3", "nama": "FATHIAN AZZAMY HISYAM", "pasangan": ""}, {"nis": "7.2", "nama": "H. ABD. HAMID", "pasangan": "Hj. Nurhayati"}, {"nis": "7.2.1", "nama": "MUNADI", "pasangan": "Ilmawati"}, {"nis": "7.2.1.1", "nama": "NAUFAL ALI HAMID", "pasangan": ""}, {"nis": "7.2.1.2", "nama": "MUHAMMAD NABIL HAMID", "pasangan": ""}, {"nis": "7.2.1.3", "nama": "MUHAMMAD NAZHEEF HAMID", "pasangan": ""}, {"nis": "7.2.2", "nama": "ROHIMAH", "pasangan": "Jayanudin"}, {"nis": "7.2.2.1", "nama": "NADYA SHALIHA HAMID", "pasangan": ""}, {"nis": "7.2.2.2", "nama": "NAILA SHAFIA HAMID", "pasangan": ""}, {"nis": "7.2.2.3", "nama": "MUHAMMAD NAWAL HAMID", "pasangan": ""}, {"nis": "7.2.3", "nama": "AHMAD JUAENI", "pasangan": "Lia Badria"}, {"nis": "7.2.3.1", "nama": "AVEROUZ NASSER HAMID", "pasangan": ""}, {"nis": "7.2.3.2", "nama": "DIANDRA ALISHA HAMID", "pasangan": ""}, {"nis": "7.2.3.3", "nama": "KHAIRA MUMTAZA HAMID", "pasangan": ""}, {"nis": "7.2.4", "nama": "MUSTOFA", "pasangan": "Nia K"}, {"nis": "7.2.4.1", "nama": "NAURATUL UFAIRAH HAMID", "pasangan": ""}, {"nis": "7.2.4.2", "nama": "MUHAMMADNAJIB MUSYAFFA HAMID", "pasangan": ""}, {"nis": "7.2.4.3", "nama": "MUHAMMAD NAJRIL SYAFIQ HAMID", "pasangan": ""}, {"nis": "7.3", "nama": "DARWIS/H.ABDULLAH", "pasangan": "Hj. Juhariyah"}, {"nis": "7.3.1", "nama": "MUHAMAD YUSUF", "pasangan": "Yuyun Nurjanah"}, {"nis": "7.3.1.1", "nama": "NISA EL-ASHRY", "pasangan": ""}, {"nis": "7.3.1.2", "nama": "HASNA HUWAIDA", "pasangan": ""}, {"nis": "7.3.1.3", "nama": "MUHAMMAD SYAKUUR MUNAWWAR", "pasangan": ""}, {"nis": "7.3.2", "nama": "KULSUM", "pasangan": "Saiful Hayat"}, {"nis": "7.3.2.1", "nama": "AZMI SYARIEF ABDULLAH", "pasangan": ""}, {"nis": "7.3.2.2", "nama": "ALIA SALMA AZ-ZUHRA", "pasangan": ""}, {"nis": "7.3.2.3", "nama": "AISYAH SHAFIA AZZAHRA", "pasangan": ""}, {"nis": "7.3.3", "nama": "LIA AMALIA", "pasangan": "Ade Dadang Setiawan"}, {"nis": "7.3.3.1", "nama": "ARIFA FAALIHA HANUUN", "pasangan": ""}, {"nis": "7.3.3.2", "nama": "ATHIIFA FITRIA HUMAIRA", "pasangan": ""}, {"nis": "7.3.4", "nama": "DUDUNG ABDURRAHMAN", "pasangan": "Atikah"}, {"nis": "7.3.4.1", "nama": "AHMAD RIFQY RAYHAN", "pasangan": ""}, {"nis": "7.3.4.2", "nama": "MUHAMMAD SUBHAN HANIF", "pasangan": ""}, {"nis": "7.3.4.3", "nama": "FARAH FAIRUZ FADIAH", "pasangan": ""}, {"nis": "7.3.4.4", "nama": "FAHAD FAKHRI FAUZAN", "pasangan": ""}, {"nis": "7.4", "nama": "HJ. JAENAH", "pasangan": "H. M. Bajuri"}, {"nis": "7.4.1", "nama": "WAWAN", "pasangan": "H. Sulaeman"}, {"nis": "7.4.2", "nama": "SALAMAH", "pasangan": "Nasrudin"}, {"nis": "7.4.2.1", "nama": "DICKY NOVAN HIDAYAT bin Sulaeman", "pasangan": ""}, {"nis": "7.4.2.1.1", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "7.4.2.1.2", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "7.4.2.2", "nama": "FIKRI RAMADANI", "pasangan": ""}, {"nis": "7.4.2.2.1", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "7.4.2.3", "nama": "ROMI MAULID AZHARI", "pasangan": ""}, {"nis": "7.4.3", "nama": "FATIMAH", "pasangan": "Ahmad Gozali"}, {"nis": "7.4.3.1", "nama": "SILMI ANDINI", "pasangan": "Edi"}, {"nis": "7.4.3.2", "nama": "AINUN NISA AZKIYA", "pasangan": "Ahmad Gozali"}, {"nis": "7.4.4", "nama": "RUKOYAH", "pasangan": "Rusnadi"}, {"nis": "7.4.4.1", "nama": "M. RIZKY APRIYANA", "pasangan": "Rusnadi"}, {"nis": "7.4.4.2", "nama": "YASMIN ASY-SYIFA", "pasangan": "Rusnadi"}, {"nis": "7.5", "nama": "HJ. SAODAH", "pasangan": "H. Sarna"}, {"nis": "7.6", "nama": "HJ. AISYAH binti H. Abdullah", "pasangan": "H. Abdurrohman"}, {"nis": "7.6.1", "nama": "HILAL HILMAN SYAH", "pasangan": "ERDANIA RATNA NINGRUM"}, {"nis": "7.6.1.1", "nama": "ZEIN ABDILLAH", "pasangan": ""}, {"nis": "7.6.1.2", "nama": "ZAKY MUHAMMAD", "pasangan": ""}, {"nis": "7.6.1.3", "nama": "ZAID RAFIQ", "pasangan": ""}, {"nis": "7.6.2", "nama": "RIZALDI SAEFUL ROMAN", "pasangan": ""}, {"nis": "7.6.3", "nama": "AKMAL TAUFIQ AL-RAHMAN", "pasangan": ""}], "syujai": [{"nis": "1.1", "nama": "HJ. HANIFAH", "pasangan": "H. Syuja'i"}, {"nis": "1.1.1", "nama": "H. UPAR", "pasangan": ""}, {"nis": "1.1.2", "nama": "AMSOR", "pasangan": ""}, {"nis": "1.1.3", "nama": "NUR JANNAH", "pasangan": "H. Aman"}, {"nis": "1.1.3.1", "nama": "BANI", "pasangan": ""}, {"nis": "1.1.3.2", "nama": "SOLIHIN", "pasangan": ""}, {"nis": "1.1.3.3", "nama": "MUHAMMAD FATONI", "pasangan": ""}, {"nis": "1.1.3.4", "nama": "MANARUL HIDAYAT", "pasangan": ""}, {"nis": "1.1.4", "nama": "H. AAN", "pasangan": ""}, {"nis": "1.1.5", "nama": "H. SAEPUDIN", "pasangan": ""}, {"nis": "1.1.5.1", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.1.5.2", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.1.5.3", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.1.5.4", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.2", "nama": "HJ. MARKONAH", "pasangan": ""}, {"nis": "1.2.1", "nama": "DIYAH", "pasangan": ""}, {"nis": "1.2.1.1", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.2.1.2", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.2.2", "nama": "H. TONO", "pasangan": ""}, {"nis": "1.2.2.1", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.2.2.2", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.2.3", "nama": "HJ. AAH", "pasangan": ""}, {"nis": "1.2.3.1", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.2.3.2", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.2.4", "nama": "ENGKOY", "pasangan": ""}, {"nis": "1.2.4.1", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.2.4.2", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.3", "nama": "H. UMAR", "pasangan": ""}, {"nis": "1.3.1", "nama": "OOT", "pasangan": ""}, {"nis": "1.3.1.1", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.3.1.2", "nama": "(belum terdata)", "pasangan": ""}, {"nis": "1.4", "nama": "H. CASWIN", "pasangan": "H. Syuja'i"}, {"nis": "1.5", "nama": "HJ. DASIAH", "pasangan": "H. Syuja'i"}, {"nis": "1.6", "nama": "H. ABDURROHMAN", "pasangan": ""}, {"nis": "1.6.1", "nama": "H. YAYAN  ROYANA", "pasangan": ""}, {"nis": "1.6.2", "nama": "HJ. YUYUN NUR JANNAH", "pasangan": "H. Muhammad Yusuf"}, {"nis": "1.6.3", "nama": "YEYEN NUR AENI", "pasangan": ""}, {"nis": "1.6.4", "nama": "NAHDUDIN", "pasangan": ""}, {"nis": "1.7", "nama": "SITI MAEMUNAH", "pasangan": "H. Syuja'i"}, {"nis": "1.8", "nama": "HJ. JUHARIYAH", "pasangan": ""}, {"nis": "1.8.1", "nama": "H. M. YUSUF", "pasangan": "Hj. Yuyun Nur Jannah"}, {"nis": "1.8.1.1", "nama": "NISA EL ASRY", "pasangan": ""}, {"nis": "1.8.1.2", "nama": "HASNA HUAIDA", "pasangan": ""}, {"nis": "1.8.1.3", "nama": "MUHAMMAD SYAKUR MUNAWAR", "pasangan": ""}, {"nis": "1.8.2", "nama": "KULSUM", "pasangan": "Saeful Hidayat"}, {"nis": "1.8.2.1", "nama": "AZMI SYARIF ABDULLAH", "pasangan": ""}, {"nis": "1.8.2.2", "nama": "ALIA SALMA AZZUHRA", "pasangan": ""}, {"nis": "1.8.2.3", "nama": "AISYAH", "pasangan": ""}, {"nis": "1.8.3", "nama": "HJ. LIA AMALIA", "pasangan": "H. Ade Dadang Setiawan"}, {"nis": "1.8.3.1", "nama": "ARIFA FALIHA HANUN", "pasangan": ""}, {"nis": "1.8.3.2", "nama": "ATHIIFA FITRIA HUMAIRA", "pasangan": ""}, {"nis": "1.8.4", "nama": "DUDUNG ABDUL ROHMAN", "pasangan": "Atikah"}, {"nis": "1.8.4.1", "nama": "AHMAD RIFQY RAIHAN", "pasangan": ""}, {"nis": "1.8.4.2", "nama": "MUHAMMAD SUBHAN HANIF", "pasangan": ""}, {"nis": "1.8.4.3", "nama": "FAHAD FAKHRI FAUZAN", "pasangan": ""}, {"nis": "1.8.4.4", "nama": "FARAH FAIRUZ FADIAH", "pasangan": ""}, {"nis": "1.9", "nama": "HJ. DAMINAH", "pasangan": ""}, {"nis": "1.9.1", "nama": "NUNUNG NURHAYATI", "pasangan": "Apay"}, {"nis": "1.9.1.1", "nama": "RAKA", "pasangan": ""}, {"nis": "1.9.1.2", "nama": "(belum terdata)", "pasangan": ""}]};
+/* tambahan/lengkapan dari pengguna, tersimpan di perangkat ini saja */
+const KUNCI_LOKAL="silsilah-tambahan-v1";
+let LOKAL={mukhtar:{tambah:[],ubah:{}},syujai:{tambah:[],ubah:{}}};
+try{const t=JSON.parse(localStorage.getItem(KUNCI_LOKAL)||"null");if(t)for(const k of["mukhtar","syujai"])if(t[k])LOKAL[k]={tambah:t[k].tambah||[],ubah:t[k].ubah||{}}}catch(e){}
+const urutNIS=(a,b)=>{const x=a.nis.split(".").map(Number),y=b.nis.split(".").map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
+for(const k of["mukhtar","syujai"]){
+ DATA[k].forEach(p=>{const u=LOKAL[k].ubah[p.nis];if(u){p.nama=u.nama;p.pasangan=u.pasangan;p.lokal=true}});
+ LOKAL[k].tambah.forEach(p=>DATA[k].push({...p,lokal:true}));
+ DATA[k].sort(urutNIS);
+}
+function simpanLokal(){try{localStorage.setItem(KUNCI_LOKAL,JSON.stringify(LOKAL))}catch(e){}}
 const INFO={
- mukhtar:{judul:"H. Mukhtar",kepala:"RAITAM (H. MUKHTAR) BIN ARSIM",detail:"Menikah dengan HJ. HAPSYAH binti H. Abdul Karim<br>Anak ke-7 Aki Suta (Arsim) bin Aki Suti · data tahun 1988"},
- syujai:{judul:"H. Syuja'i",kepala:"H. SYUJA'I BIN H. TARWA",detail:"Menikah dengan HJ. RUKOYAH binti H. Dari<br>Anak pertama H. Tarwa · data tahun 2025"}
+ mukhtar:{nisKepala:"7",judul:"H. Mukhtar",kepala:"RAITAM (H. MUKHTAR) BIN ARSIM",detail:"Menikah dengan HJ. HAPSYAH binti H. Abdul Karim<br>Anak ke-7 Aki Suta (Arsim) bin Aki Suti · data tahun 1988"},
+ syujai:{nisKepala:"1",judul:"H. Syuja'i",kepala:"H. SYUJA'I BIN H. TARWA",detail:"Menikah dengan HJ. RUKOYAH binti H. Dari<br>Anak pertama H. Tarwa · data tahun 2025"}
 };
 let aktif=null; /* tampilan awal: menu pilihan dulu */
 const $=id=>document.getElementById(id);
 const aman=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dalam=nis=>nis.split(".").length-2;
+const generasi=nis=>Math.min(nis.split(".").length-1,5);
 function kartu(p){
  const belum=p.nama.startsWith("(");
- return `<div class="anggota" id="a-${aktif}-${p.nis.replaceAll(".","-")}" data-nis="${p.nis}" style="--dalam:${dalam(p.nis)}">
- <span class="nis">${p.nis}</span><span class="nama${belum?" belum":""}">${aman(p.nama)}</span>
+ return `<div class="anggota g${generasi(p.nis)}" id="a-${aktif}-${p.nis.replaceAll(".","-")}" data-nis="${p.nis}" style="--dalam:${dalam(p.nis)}">
+ <button type="button" class="tambah" data-tambah="${p.nis}" title="Tambah anak / lengkapi data ${aman(p.nama)}" aria-label="Tambah anak atau lengkapi data ${aman(p.nama)}">+</button>
+ <span class="nis">${p.nis}</span><span class="nama${belum?" belum":""}">${aman(p.nama)}</span>${p.lokal?'<span class="lencana-lokal">di perangkat ini</span>':""}
  ${p.pasangan?`<div class="pasangan">Menikah dengan / bin / binti: ${aman(p.pasangan)}</div>`:""}</div>`;
 }
 function tampil(){
@@ -109,13 +172,16 @@ function tampil(){
  $("menu-syujai").classList.toggle("aktif",aktif==="syujai");
  const cabang={};
  d.forEach(p=>{const k=p.nis.split(".").slice(0,2).join(".");(cabang[k]??=[]).push(p)});
- let h=`<div class="kepala"><div class="nama">${info.kepala}</div><div class="detail">${info.detail}</div></div>
- <p class="ringkasan">${d.length} anggota terdata dalam ${Object.keys(cabang).length} cabang keturunan</p>`;
+ let h=`<div class="kepala"><button type="button" class="tambah" data-tambah="${info.nisKepala}" title="Tambah anak / cabang" aria-label="Tambah anak atau cabang dari kepala silsilah">+</button><div class="nama">${info.kepala}</div><div class="detail">${info.detail}</div></div>
+ <p class="ringkasan">${d.length} anggota terdata dalam ${Object.keys(cabang).length} cabang keturunan</p>
+ <div class="legenda" aria-label="Keterangan warna generasi"><span class="lg0">Kepala</span><span class="lg1">Generasi 1</span><span class="lg2">Generasi 2</span><span class="lg3">Generasi 3</span><span class="lg4">Generasi 4</span><span class="lg5">Generasi 5+</span></div>
+ <p class="ringkasan">Ketuk tombol <b>+</b> pada anggota untuk menambah anak atau melengkapi datanya (tersimpan di perangkat ini).</p>`;
  for(const[k,anggota]of Object.entries(cabang)){
    const induk=anggota[0];
    h+=`<details class="cabang"><summary><span class="nis">${k}</span><span>${aman(induk.nama)}</span><span class="jumlah">${anggota.length} orang</span><span class="panah">▶</span></summary>${anggota.map(kartu).join("")}</details>`;
  }
  $("isi").innerHTML=h;
+ $("isi").querySelectorAll("[data-tambah]").forEach(b=>b.onclick=()=>bukaForm(b.dataset.tambah));
 }
 $("jml-mukhtar").textContent=DATA.mukhtar.length+" anggota terdata";
 $("jml-syujai").textContent=DATA.syujai.length+" anggota terdata";
@@ -169,5 +235,54 @@ $("cari").addEventListener("keydown",e=>{
 });
 $("btn-cari").onclick=()=>{perbarui(true);lompat(hasil[0])};
 $("btn-bersih").onclick=()=>{$("cari").value="";perbarui(true);$("cari").focus()};
+
+/* form tambah anak / lengkapi data */
+let formNIS=null;
+function nisAnakBaru(induk){
+ const anak=DATA[aktif].filter(p=>p.nis.startsWith(induk+".")&&p.nis.split(".").length===induk.split(".").length+1)
+   .map(p=>+p.nis.split(".").at(-1));
+ return induk+"."+(anak.length?Math.max(...anak)+1:1);
+}
+function bukaForm(nis){
+ formNIS=nis;
+ const p=DATA[aktif].find(x=>x.nis===nis);
+ const kepala=!p;
+ $("form-judul").textContent=kepala?"Tambah Cabang / Anak Kepala":"Tambah / Lengkapi Anggota";
+ $("form-ket").textContent=kepala?`Anak baru dari kepala silsilah ${INFO[aktif].judul} akan bernomor NIS ${nisAnakBaru(nis)}.`
+   :`${p.nama} (NIS ${nis}). Tambah anaknya (NIS ${nisAnakBaru(nis)}) atau lengkapi/ubah data anggota ini.`;
+ $("form-mode").style.display=kepala?"none":"grid";
+ document.querySelector('input[name=mode][value=anak]').checked=true;
+ $("form-nama").value="";$("form-pasangan").value="";
+ $("form-anggota").showModal();$("form-nama").focus();
+}
+document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>{
+ const p=DATA[aktif].find(x=>x.nis===formNIS);
+ if(r.value==="lengkapi"&&p){$("form-nama").value=p.nama.startsWith("(")?"":p.nama;$("form-pasangan").value=p.pasangan||""}
+ else{$("form-nama").value="";$("form-pasangan").value=""}
+});
+$("form-batal").onclick=()=>$("form-anggota").close();
+$("form-simpan").onclick=()=>{
+ const nama=$("form-nama").value.trim(),pasangan=$("form-pasangan").value.trim();
+ if(!nama){$("form-nama").focus();return}
+ const mode=document.querySelector('input[name=mode]:checked').value;
+ const p=DATA[aktif].find(x=>x.nis===formNIS);
+ if(mode==="lengkapi"&&p){
+   LOKAL[aktif].ubah[formNIS]={nama,pasangan};
+   const t=LOKAL[aktif].tambah.find(x=>x.nis===formNIS);
+   if(t){t.nama=nama;t.pasangan=pasangan;delete LOKAL[aktif].ubah[formNIS]}
+   p.nama=nama;p.pasangan=pasangan;p.lokal=true;
+ }else{
+   const baru={nis:nisAnakBaru(formNIS),nama,pasangan};
+   LOKAL[aktif].tambah.push(baru);DATA[aktif].push({...baru,lokal:true});DATA[aktif].sort(urutNIS);
+ }
+ simpanLokal();$("form-anggota").close();
+ const cabangNIS=(mode==="lengkapi"?formNIS:nisAnakBaru(formNIS)).split(".").slice(0,2).join(".");
+ tampil();perbarui(false);
+ const el=document.querySelector(`details.cabang summary .nis`);
+ document.querySelectorAll("details.cabang").forEach(d=>{if(d.querySelector("summary .nis")?.textContent===cabangNIS)d.open=true});
+ const target=mode==="lengkapi"?formNIS:DATA[aktif].filter(x=>x.nama===nama).at(-1)?.nis;
+ const kartuEl=target&&document.getElementById(`a-${aktif}-${target.replaceAll(".","-")}`);
+ if(kartuEl){kartuEl.classList.add("terpilih");kartuEl.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>kartuEl.classList.remove("terpilih"),2600)}
+};
 tampil();
 </script></body></html>
