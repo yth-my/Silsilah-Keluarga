@@ -292,7 +292,7 @@ dialog#kurangi-anggota textarea:focus{border-color:var(--emas)}
 <button class="btn-cari" id="btn-cari" type="button">Cari</button></div>
 <div class="hasil-cari" id="hasil-cari" aria-live="polite"></div></section>
 <div id="isi"></div>
-<p class="catatan">Data dari spreadsheet <b>Silsilah Keluarga Github</b> (tab H. Mukhtar &amp; H. Syuja'i). NIS = Nomor Induk Silsilah. Nomor HP tidak ditampilkan. Bila ada kesalahan penulisan nama, mohon konfirmasi untuk diperbaiki di spreadsheet-nya. <span id="status-data">Memuat data terbaru dari spreadsheet…</span></p>
+<p class="catatan">Data resmi keluarga H. Mukhtar &amp; H. Syuja'i. NIS = Nomor Induk Silsilah. Nomor HP tidak ditampilkan. Bila ada kesalahan penulisan nama, mohon sampaikan kepada pengelola untuk diperbaiki. <span id="status-data">Memuat data terbaru…</span></p>
 </main>
 <footer>Silsilah Keluarga · dibuat dengan ❤</footer>
 <dialog id="form-anggota" aria-labelledby="form-judul">
@@ -315,9 +315,9 @@ dialog#kurangi-anggota textarea:focus{border-color:var(--emas)}
 <label for="form-foto">Foto profil <span id="form-foto-untuk"></span></label>
 <input type="file" id="form-foto" accept="image/*">
 <img id="form-foto-pratinjau" alt="Pratinjau foto profil">
-<p class="ket" style="margin-top:10px">Foto dikirim sebagai <b>usulan</b> ke folder Drive pengelola dan tab <b>Usulan Masuk</b>. Di perangkat ini foto langsung terlihat bertanda <b>menunggu diperiksa</b>; untuk semua pengguna, foto baru tampil setelah <b>disetujui pengelola</b>. Pakai foto wajah yang jelas dan memang boleh ditampilkan publik.</p>
+<p class="ket" style="margin-top:10px">Foto dikirim sebagai <b>usulan</b> kepada pengelola melalui <b>Usulan Masuk</b>. Di perangkat ini foto langsung terlihat bertanda <b>menunggu diperiksa</b>; untuk semua pengguna, foto baru tampil setelah <b>disetujui pengelola</b>. Pakai foto wajah yang jelas dan memang boleh ditampilkan publik.</p>
 </div>
-<p class="ket" style="margin-top:12px">Kirimannya masuk tab <b>Usulan Masuk</b> di spreadsheet untuk diperiksa dulu, dan tersimpan juga di perangkat ini. Belum langsung tampil untuk semua.</p>
+<p class="ket" style="margin-top:12px">Kirimannya masuk ke <b>Usulan Masuk</b> untuk diperiksa pengelola dulu, dan tersimpan juga di perangkat ini. Belum langsung tampil untuk semua.</p>
 <p class="ket" id="form-status" aria-live="polite"></p>
 <div class="form-tombol"><button type="button" class="btn-batal" id="form-batal">Batal</button>
 <button type="button" class="btn-simpan" id="form-simpan">Simpan</button></div>
@@ -357,10 +357,10 @@ function gabungLokal(){
  $("jml-syujai").textContent=DATA.syujai.length+" anggota terdata";
 }
 function simpanLokal(){try{localStorage.setItem(KUNCI_LOKAL,JSON.stringify(LOKAL))}catch(e){}}
-/* Bila usulan sudah disetujui dan masuk spreadsheet, data resmi akan sama
+/* Bila usulan sudah disetujui dan disetujui pengelola, data resmi akan sama
    dengan perubahan lokal: bersihkan perubahan lokal itu otomatis supaya
    label "di perangkat ini" hilang. Tanggal lahir resmi dibaca dari kolom H
-   "Tanggal Lahir" spreadsheet; tanggal lokal dipertahankan terpisah
+   "Tanggal Lahir" resmi; tanggal lokal dipertahankan terpisah
    (labelnya di baris tanggal) sampai data resmi memuat tanggal yang sama. */
 const samakanTeks=t=>String(t||"").trim().replace(/\s+/g," ").toUpperCase();
 function bersihkanLokalSamaResmi(){
@@ -406,7 +406,7 @@ const dalam=nis=>nis.split(".").length-2;
 const generasi=nis=>Math.min(nis.split(".").length-1,5);
 const BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 function formatTanggal(t){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t||"");return m?`${+m[3]} ${BULAN[+m[2]-1]} ${m[1]}`:""}
-/* foto profil: yang disetujui datang dari spreadsheet lewat Apps Script;
+/* foto profil: yang disetujui datang dari data resmi lewat Apps Script;
    usulan sendiri tersimpan di perangkat ini sambil menunggu diperiksa */
 let FOTO_PROFIL={mukhtar:{},syujai:{}};
 const KUNCI_FOTO_LOKAL="silsilah-foto-profil-lokal-v1";
@@ -588,7 +588,7 @@ function tampil(){
  if(tampilan==="galeri"){tampilGaleri();return}
  if(tampilan==="asal"){
    $("isi").innerHTML=`<section class="panel"><h2>Asal-Usul Keluarga</h2>
-   <p>Catatan leluhur dari spreadsheet keluarga, untuk kedua silsilah.</p></section>
+   <p>Catatan leluhur keluarga, untuk kedua silsilah.</p></section>
    <div class="kepala"><div class="nama">${INFO.mukhtar.kepala}</div><div class="detail">${INFO.mukhtar.detail}</div></div>
    ${INFO.mukhtar.asal}
    <div class="kepala"><div class="nama">${INFO.syujai.kepala}</div><div class="detail">${INFO.syujai.detail}</div></div>
@@ -598,16 +598,16 @@ function tampil(){
  if(tampilan==="usulan"){
    $("isi").innerHTML=`<section class="panel"><h2>Usulan / Tambah Data</h2>
    <p>Tambahan anak, pelengkapan nama, pasangan, atau tanggal lahir bisa diusulkan
-   lewat tombol <b>+</b> pada tiap anggota. Kiriman masuk tab <b>Usulan Masuk</b>
-   di spreadsheet dan <b>diperiksa dulu</b> sebelum tampil untuk semua;
-   di perangkat pengisi, tambahan itu langsung terlihat bertanda <b>di perangkat ini</b>; setelah disetujui dan data spreadsheet sama, tanda itu hilang otomatis.</p>
+   lewat tombol <b>+</b> pada tiap anggota. Kiriman masuk ke <b>Usulan Masuk</b>
+   kepada pengelola dan <b>diperiksa dulu</b> sebelum tampil untuk semua;
+   di perangkat pengisi, tambahan itu langsung terlihat bertanda <b>di perangkat ini</b>; setelah disetujui dan data resmi sama, tanda itu hilang otomatis.</p>
    <div class="pilihan-usulan">
    <button type="button" id="usulan-mukhtar">Silsilah H. Mukhtar<small>lihat anggota, ketuk +</small></button>
    <button type="button" id="usulan-syujai">Silsilah H. Syuja'i<small>lihat anggota, ketuk +</small></button>
    </div>
-   <p>Salah input? Tombol <b>−</b> pada tambahan bertanda <b>di perangkat ini</b> menghapusnya dari perangkat pengisi. Pada anggota resmi, tombol <b>−</b> mengirim <b>usulan hapus</b> (dengan alasan) atau membuka <b>koreksi data</b>; keduanya masuk tab <b>Usulan Masuk</b> dan diperiksa pengelola dulu — data resmi tidak langsung terhapus.</p>
+   <p>Salah input? Tombol <b>−</b> pada tambahan bertanda <b>di perangkat ini</b> menghapusnya dari perangkat pengisi. Pada anggota resmi, tombol <b>−</b> mengirim <b>usulan hapus</b> (dengan alasan) atau membuka <b>koreksi data</b>; keduanya masuk ke <b>Usulan Masuk</b> dan diperiksa pengelola dulu — data resmi tidak langsung terhapus.</p>
    <p><b>Foto profil</b> tiap anggota juga lewat tombol <b>+</b> pada orangnya, lalu pilih
-   <b>Foto profil</b>. Foto masuk folder Drive pengelola untuk diperiksa dan baru tampil
+   <b>Foto profil</b>. Foto dikirim kepada pengelola untuk diperiksa dan baru tampil
    untuk semua setelah disetujui. Foto kenangan keluarga bisa ditambahkan lewat menu <b>Galeri Foto</b>.</p></section>`;
    $("usulan-mukhtar").onclick=()=>pilihSilsilah("mukhtar");
    $("usulan-syujai").onclick=()=>pilihSilsilah("syujai");
@@ -711,7 +711,7 @@ $("btn-bersih").onclick=()=>{$("cari").value="";perbarui(true);$("cari").focus()
 
 
 const URL_USULAN="https://script.google.com/macros/s/AKfycbxCo2kyTdjDVclysgyCCngezDNurhGGHe2nlH0m_ryDmdHMjE_-TYRZUyDhofvxPx_v/exec";
-/* galeri foto: tersimpan di perangkat ini + usulan keterangan/foto ke spreadsheet */
+/* galeri foto: tersimpan di perangkat ini + usulan keterangan/foto kepada pengelola */
 const KUNCI_GALERI="silsilah-galeri-v1";
 let GALERI=[];
 try{GALERI=JSON.parse(localStorage.getItem(KUNCI_GALERI)||"[]")}catch(e){GALERI=[]}
@@ -725,7 +725,7 @@ function tampilGaleri(){
  $("isi").innerHTML=`<section class="panel"><h2>Galeri Foto Keluarga</h2>
  <p>Tambahkan foto kenangan keluarga. Foto <b>tersimpan di perangkat ini</b> dan
  langsung tampil di galeri ini. Keterangan dan fotonya juga dikirim sebagai
- <b>usulan</b> ke spreadsheet untuk diperiksa pengelola; foto baru tampil untuk
+ <b>usulan</b> kepada pengelola untuk diperiksa; foto baru tampil untuk
  semua setelah disetujui dan dipasang pengelola — belum otomatis tampil bagi pengguna lain.</p>
  <label for="foto-berkas">Pilih foto (boleh lebih dari satu)</label>
  <input type="file" id="foto-berkas" accept="image/*" multiple>
@@ -787,7 +787,7 @@ async function tambahFoto(){
      $("foto-tambah").disabled=false;return;
    }
    masuk++;
-   /* usulan ke spreadsheet; foto ikut terkirim untuk diperiksa pengelola.
+   /* usulan kepada pengelola; foto ikut terkirim untuk diperiksa pengelola.
       Bila script penerima belum diperbarui untuk foto, foto tetap aman
       tersimpan di perangkat ini. */
    kirimUsulan({keluarga,jenis:"foto",nisInduk:"",nisBaru:"",
@@ -917,7 +917,7 @@ $("form-simpan").onclick=async()=>{
    - tambahan di perangkat ini: hapus langsung dari perangkat (beserta
      tambahan turunannya), supaya salah input bisa dibatalkan sendiri.
    - anggota resmi: TIDAK langsung terhapus; kirim usulan hapus (dengan
-     alasan) atau koreksi data ke tab Usulan Masuk untuk diperiksa.
+     alasan) atau koreksi data ke Usulan Masuk untuk diperiksa.
    Usulan hapus dikirim dengan jenis "lengkapi" + tanda [USULAN HAPUS]
    agar Apps Script yang sudah terpasang langsung menerimanya tanpa
    perlu deploy ulang. */
@@ -935,11 +935,11 @@ function bukaKurangi(nis){
   ?`<b>${aman(p.nama)}</b> (NIS ${aman(nis)}) adalah tambahan di perangkat ini.`+
    (jmlTurunan>1?` Menghapusnya juga menghapus <b>${jmlTurunan-1} tambahan turunannya</b> di perangkat ini.`:
    ` Hapus tambahan ini dari perangkat ini?`)+
-   `<br>Catatan: usulan yang sudah terkirim ke spreadsheet tidak ikut terhapus; pengelola akan mengabaikannya bila tidak disetujui.`
-  :`<b>${aman(p.nama)}</b> (NIS ${aman(nis)}) adalah anggota resmi dari spreadsheet. `+
-   `Data resmi <b>tidak langsung terhapus</b>: usulan hapus atau koreksi masuk tab `+
+   `<br>Catatan: usulan yang sudah terkirim kepada pengelola tidak ikut terhapus; pengelola akan mengabaikannya bila tidak disetujui.`
+  :`<b>${aman(p.nama)}</b> (NIS ${aman(nis)}) adalah anggota resmi dalam data keluarga. `+
+   `Data resmi <b>tidak langsung terhapus</b>: usulan hapus atau koreksi masuk ke `+
    `<b>Usulan Masuk</b> dan diperiksa pengelola dulu.`+
-   (p.lokalUbah?`<br>Anggota ini juga punya perubahan di perangkat ini; perubahan itu bisa dihapus untuk kembali ke data spreadsheet.`:"");
+   (p.lokalUbah?`<br>Anggota ini juga punya perubahan di perangkat ini; perubahan itu bisa dihapus untuk kembali ke data resmi.`:"");
  $("kurangi-alasan-wrap").style.display=lokalTambah?"none":"";
  $("kurangi-alasan").value="";
  $("kurangi-koreksi").style.display=lokalTambah?"none":"";
@@ -999,10 +999,10 @@ $("kurangi-hapus").onclick=async()=>{
   :"Gagal mengirim usulan. Coba lagi saat ada jaringan.";
  if(terkirim)setTimeout(()=>$("kurangi-anggota").close(),1600);
 };
-/* data otomatis dari spreadsheet lewat Apps Script (GET ?aksi=data).
-   Spreadsheet tetap tertutup; script hanya mengembalikan NIS, nama, pasangan, tanggal lahir
+/* data resmi otomatis lewat Apps Script (GET ?aksi=data).
+   Data resmi tetap tertutup; script hanya mengembalikan NIS, nama, pasangan, tanggal lahir
    (nomor HP tidak dikirim). Bila gagal, data statis di atas tetap dipakai. */
-async function muatDataSpreadsheet(){
+async function muatDataResmi(){
  try{
   const r=await fetch(URL_USULAN+"?aksi=data",{cache:"no-store"});
   const j=await r.json();
@@ -1020,12 +1020,12 @@ async function muatDataSpreadsheet(){
    }
   }
   bersihkanLokalSamaResmi();gabungLokal();tampil();perbarui(false);
-  $("status-data").textContent="Data terbaru dari spreadsheet sudah dimuat otomatis.";
+  $("status-data").textContent="Data terbaru sudah dimuat otomatis.";
  }catch(e){
-  $("status-data").textContent="Data spreadsheet belum bisa dimuat, menampilkan data cadangan terakhir.";
+  $("status-data").textContent="Data terbaru belum bisa dimuat, menampilkan data cadangan terakhir.";
  }
 }
 gabungLokal();
 tampil();
-muatDataSpreadsheet();
+muatDataResmi();
 </script></body></html>
