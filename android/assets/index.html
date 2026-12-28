@@ -210,6 +210,24 @@ dialog#kurangi-anggota textarea:focus{border-color:var(--emas)}
 .kurangi-tombol button{min-height:46px;border-radius:11px;font-size:15px;font-weight:700;cursor:pointer;padding:8px 10px}
 .mode label{font-size:13.5px;text-align:center}
 @media(max-width:380px){.mode label{padding:9px 4px;font-size:12.5px}.avatar{width:42px;height:42px}}
+
+/* === indentasi generasi sejajar & garis pohon lurus ===
+   display:flow-root mengunci float avatar/tombol di dalam barisnya sendiri,
+   supaya baris berikutnya tidak terdorong makin ke kanan (tampilan miring).
+   Satu langkah tetap per generasi: semua anggota segenerasi sejajar persis. */
+:root{--langkah:20px;--indent-awal:18px}
+.anggota{display:flow-root;min-height:72px;padding-left:calc(var(--indent-awal) + min(var(--dalam,0),5)*var(--langkah))}
+.anggota::before{left:calc(var(--indent-awal) - 10px + min(var(--dalam,0),5)*var(--langkah))}
+.anggota::after{content:"";position:absolute;left:calc(var(--indent-awal) - 10px + min(var(--dalam,0),5)*var(--langkah));top:35px;width:10px;border-top:2px solid var(--gen)}
+.anggota .avatar{margin-bottom:0}
+.anggota .pasangan{margin-left:56px}
+@media(max-width:380px){
+ :root{--langkah:14px;--indent-awal:14px}
+ .anggota .pasangan{margin-left:52px}
+}
+@media(min-width:700px){
+ :root{--langkah:26px;--indent-awal:22px}
+}
 </style></head><body class="belum-pilih">
 <header><div class="ornamen" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 64 64"><g stroke="#c9a45c" stroke-width="3.4" stroke-linecap="round" fill="none"><path d="M32 52V34M32 40c-6 0-10-4-12-10M32 36c6 0 10-4 12-10M32 34V22"/></g><g fill="#e7c87e"><circle cx="32" cy="15" r="6"/><circle cx="17" cy="25" r="5.4"/><circle cx="47" cy="25" r="5.4"/><circle cx="24" cy="33" r="4.4"/><circle cx="40" cy="33" r="4.4"/></g><path d="M20 54h24" stroke="#c9a45c" stroke-width="3.4" stroke-linecap="round"/></svg></div><h1>Silsilah Keluarga</h1>
 <p>Keluarga besar Tanjungsari Timur · Subang</p></header>
