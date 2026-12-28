@@ -268,6 +268,10 @@ dialog#kurangi-anggota textarea:focus{border-color:var(--emas)}
 .pohon-kartu.kepala-pohon{width:190px;border-width:2.5px}
 .pohon-kartu.kepala-pohon .nama{font-family:Georgia,"Times New Roman",serif;font-size:15px}
 .pohon-kartu.kepala-pohon .avatar{width:60px;height:60px;font-size:21px}
+.pohon-kartu.bisa-buka{cursor:pointer}
+.pohon-kartu.bisa-buka:hover{box-shadow:0 4px 16px rgba(0,0,0,.16)}
+.pohon-buka{display:inline-block;margin-top:8px;background:var(--gen);color:#fff;font-size:11.5px;font-weight:800;padding:3px 12px;border-radius:999px;line-height:1.5}
+.pohon-kartu.terbuka .pohon-buka{background:var(--kartu);color:var(--gen);border:1.5px solid var(--gen)}
 </style></head><body class="belum-pilih">
 <header><div class="ornamen" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 64 64"><g stroke="#c9a45c" stroke-width="3.4" stroke-linecap="round" fill="none"><path d="M32 52V34M32 40c-6 0-10-4-12-10M32 36c6 0 10-4 12-10M32 34V22"/></g><g fill="#e7c87e"><circle cx="32" cy="15" r="6"/><circle cx="17" cy="25" r="5.4"/><circle cx="47" cy="25" r="5.4"/><circle cx="24" cy="33" r="4.4"/><circle cx="40" cy="33" r="4.4"/></g><path d="M20 54h24" stroke="#c9a45c" stroke-width="3.4" stroke-linecap="round"/></svg></div><h1>Silsilah Keluarga</h1>
 <p>Keluarga besar Tanjungsari Timur · Subang</p></header>
@@ -455,20 +459,15 @@ const KUNCI_MODE="silsilah-mode-tampilan";
 let modeTampilan="daftar";
 try{if(localStorage.getItem(KUNCI_MODE)==="pohon")modeTampilan="pohon"}catch(e){}
 let skalaPohon=1;
-function kartuPohon(p){
- const belum=p.nama.startsWith("(");
- return `<div class="pohon-kartu g${generasi(p.nis)}" id="a-${aktif}-${p.nis.replaceAll(".","-")}" data-nis="${p.nis}">
- <span class="pohon-aksi"><button type="button" class="kurangi" data-kurangi="${p.nis}" title="${p.lokalTambah?"Hapus tambahan ini dari perangkat":"Usulkan hapus / koreksi data"} ${aman(p.nama)}" aria-label="${p.lokalTambah?"Hapus tambahan":"Usulkan hapus atau koreksi data"} ${aman(p.nama)}">−</button><button type="button" class="tambah" data-tambah="${p.nis}" title="Tambah anak / lengkapi data / foto profil ${aman(p.nama)}" aria-label="Tambah anak, lengkapi data, atau foto profil ${aman(p.nama)}">+</button></span>
- ${avatarHTML(aktif,p.nis,p.nama)}
- <span class="nis">${p.nis}</span><span class="nama${belum?" belum":""}">${aman(p.nama)}</span>${p.lokal?'<span class="lencana-lokal">di perangkat ini</span>':""}
- ${p.tanggalLahir?`<div class="pasangan">🎂 ${formatTanggal(p.tanggalLahir)}</div>`:""}
- ${p.pasangan?`<div class="pasangan">⚭ ${aman(p.pasangan)}</div>`:""}</div>`;
-}
-function htmlPohon(){
- const info=INFO[aktif];
- const peta=new Map(DATA[aktif].map(p=>[p.nis,p]));
+/* cabang pohon yang sedang dibuka, per silsilah; awalnya kosong,
+   jadi hanya kartu kepala keluarga yang tampil di tengah atas */
+const pohonTerbuka={mukhtar:new Set(),syujai:new Set()};
+let pohonFokus=null;
+function bangunAnak(kunci){
+ const info=INFO[kunci];
+ const peta=new Map(DATA[kunci].map(p=>[p.nis,p]));
  const anakDari=new Map();
- for(const p of DATA[aktif]){
+ for(const p of DATA[kunci]){
   let induk=info.nisKepala;
   const bagian=p.nis.split(".");
   for(let i=bagian.length-1;i>=2;i--){
@@ -478,23 +477,45 @@ function htmlPohon(){
   if(!anakDari.has(induk))anakDari.set(induk,[]);
   anakDari.get(induk).push(p);
  }
+ return anakDari;
+}
+function lencanaBuka(nis,jumlah){
+ if(!jumlah)return"";
+ const terbuka=pohonTerbuka[aktif].has(nis);
+ return `<div><span class="pohon-buka">${terbuka?"▲ Sembunyikan":`▼ ${jumlah} anak`}</span></div>`;
+}
+function kartuPohon(p,jumlahAnak){
+ const belum=p.nama.startsWith("(");
+ const terbuka=pohonTerbuka[aktif].has(p.nis);
+ return `<div class="pohon-kartu g${generasi(p.nis)}${jumlahAnak?" bisa-buka":""}${terbuka?" terbuka":""}" id="a-${aktif}-${p.nis.replaceAll(".","-")}" data-nis="${p.nis}"${jumlahAnak?` data-buka="${p.nis}" tabindex="0" role="button" aria-expanded="${terbuka}" title="Ketuk untuk ${terbuka?"menyembunyikan":"menampilkan"} keturunan ${aman(p.nama)}"`:""}>
+ <span class="pohon-aksi"><button type="button" class="kurangi" data-kurangi="${p.nis}" title="${p.lokalTambah?"Hapus tambahan ini dari perangkat":"Usulkan hapus / koreksi data"} ${aman(p.nama)}" aria-label="${p.lokalTambah?"Hapus tambahan":"Usulkan hapus atau koreksi data"} ${aman(p.nama)}">−</button><button type="button" class="tambah" data-tambah="${p.nis}" title="Tambah anak / lengkapi data / foto profil ${aman(p.nama)}" aria-label="Tambah anak, lengkapi data, atau foto profil ${aman(p.nama)}">+</button></span>
+ ${avatarHTML(aktif,p.nis,p.nama)}
+ <span class="nis">${p.nis}</span><span class="nama${belum?" belum":""}">${aman(p.nama)}</span>${p.lokal?'<span class="lencana-lokal">di perangkat ini</span>':""}
+ ${p.tanggalLahir?`<div class="pasangan">🎂 ${formatTanggal(p.tanggalLahir)}</div>`:""}
+ ${p.pasangan?`<div class="pasangan">⚭ ${aman(p.pasangan)}</div>`:""}${lencanaBuka(p.nis,jumlahAnak)}</div>`;
+}
+function htmlPohon(){
+ const info=INFO[aktif];
+ const anakDari=bangunAnak(aktif);
  const cabang=(nis,seen)=>{
+  if(!pohonTerbuka[aktif].has(nis))return"";
   const anak=(anakDari.get(nis)||[]).filter(p=>!seen.has(p.nis));
   if(!anak.length)return"";
-  return `<ul>${anak.map(p=>{seen.add(p.nis);return `<li>${kartuPohon(p)}${cabang(p.nis,seen)}</li>`}).join("")}</ul>`;
+  return `<ul>${anak.map(p=>{seen.add(p.nis);return `<li>${kartuPohon(p,(anakDari.get(p.nis)||[]).length)}${cabang(p.nis,seen)}</li>`}).join("")}</ul>`;
  };
  const seen=new Set();
  return `<div class="pohon-alat" aria-label="Pengatur ukuran pohon">
   <button type="button" id="pohon-kecil" aria-label="Perkecil pohon">−</button>
   <span id="pohon-skala">${Math.round(skalaPohon*100)}%</span>
   <button type="button" id="pohon-besar" aria-label="Perbesar pohon">+</button>
-  <button type="button" class="reset" id="pohon-reset">Ukuran awal</button></div>
- <p class="ringkasan">Geser pohon ke kiri-kanan dan atas-bawah untuk melihat semua cabang.</p>
+  <button type="button" class="reset" id="pohon-reset">Ukuran awal</button>
+  <button type="button" class="reset" id="pohon-tutup">Tutup semua</button></div>
+ <p class="ringkasan">Ketuk kartu untuk menampilkan keturunannya bercabang di bawahnya, ketuk lagi untuk menyembunyikan. Geser pohon ke kiri-kanan dan atas-bawah untuk melihat cabang yang terbuka.</p>
  <div class="pohon-geser" id="pohon-geser"><div class="pohon-isi" id="pohon-isi">
- <ul class="pohon"><li><div class="pohon-kartu kepala-pohon g0">
+ <ul class="pohon"><li><div class="pohon-kartu kepala-pohon g0${(anakDari.get(info.nisKepala)||[]).length?" bisa-buka":""}${pohonTerbuka[aktif].has(info.nisKepala)?" terbuka":""}" data-nis="${info.nisKepala}"${(anakDari.get(info.nisKepala)||[]).length?` data-buka="${info.nisKepala}" tabindex="0" role="button" aria-expanded="${pohonTerbuka[aktif].has(info.nisKepala)}" title="Ketuk untuk ${pohonTerbuka[aktif].has(info.nisKepala)?"menyembunyikan":"menampilkan"} keturunan kepala silsilah"`:""}>
   <span class="pohon-aksi"><button type="button" class="tambah" data-tambah="${info.nisKepala}" title="Tambah anak / cabang / foto profil" aria-label="Tambah anak, cabang, atau foto profil kepala silsilah">+</button></span>
   ${avatarHTML(aktif,info.nisKepala,info.kepala)}
-  <span class="nama">${info.kepala}</span><div class="pasangan">${info.detail}</div></div>
+  <span class="nama">${info.kepala}</span><div class="pasangan">${info.detail}</div>${lencanaBuka(info.nisKepala,(anakDari.get(info.nisKepala)||[]).length)}</div>
  ${cabang(info.nisKepala,seen)}</li></ul>
  </div></div>`;
 }
@@ -512,11 +533,31 @@ function terapkanSkalaPohon(pusat){
 }
 function pasangPohon(){
  const ubah=d=>{skalaPohon=Math.min(1.6,Math.max(.35,Math.round((skalaPohon+d)*100)/100));terapkanSkalaPohon(false)};
- const kecil=$("pohon-kecil"),besar=$("pohon-besar"),reset=$("pohon-reset");
+ const kecil=$("pohon-kecil"),besar=$("pohon-besar"),reset=$("pohon-reset"),tutup=$("pohon-tutup");
  if(kecil)kecil.onclick=()=>ubah(-.15);
  if(besar)besar.onclick=()=>ubah(.15);
  if(reset)reset.onclick=()=>{skalaPohon=1;terapkanSkalaPohon(true)};
+ if(tutup)tutup.onclick=()=>{pohonTerbuka[aktif].clear();pohonFokus=INFO[aktif].nisKepala;tampil();perbarui(false)};
+ const alih=nis=>{
+  if(pohonTerbuka[aktif].has(nis))pohonTerbuka[aktif].delete(nis);
+  else pohonTerbuka[aktif].add(nis);
+  pohonFokus=nis;tampil();perbarui(false);
+ };
+ $("isi").querySelectorAll("[data-buka]").forEach(el=>{
+  el.onclick=e=>{if(e.target.closest("button"))return;alih(el.dataset.buka)};
+  el.onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&!e.target.closest("button")){e.preventDefault();alih(el.dataset.buka)}};
+ });
  terapkanSkalaPohon(true);
+ if(pohonFokus){
+  const geser=$("pohon-geser");
+  const el=document.querySelector(`.pohon-kartu[data-nis="${pohonFokus}"]`);
+  if(geser&&el){
+   const g=geser.getBoundingClientRect(),r=el.getBoundingClientRect();
+   geser.scrollLeft+=r.left+r.width/2-(g.left+g.width/2);
+   geser.scrollTop+=r.top-(g.top+14);
+  }
+  pohonFokus=null;
+ }
 }
 function tampil(){
  const awal=tampilan==="awal";
@@ -642,7 +683,15 @@ function perbarui(tampilkan=true){
 }
 function lompat(p){
  if(!p)return;
- if(p.silsilah!==aktif||tampilan!==p.silsilah){aktif=p.silsilah;tampilan=p.silsilah;tampil()}
+ if(modeTampilan==="pohon"){
+  const anakDari=bangunAnak(p.silsilah);
+  const indukDari=new Map();
+  for(const[induk,anak]of anakDari)for(const a of anak)indukDari.set(a.nis,induk);
+  let kini=indukDari.get(p.nis);
+  while(kini){pohonTerbuka[p.silsilah].add(kini);kini=indukDari.get(kini)}
+  pohonFokus=p.nis;
+ }
+ if(p.silsilah!==aktif||tampilan!==p.silsilah||modeTampilan==="pohon"){aktif=p.silsilah;tampilan=p.silsilah;tampil()}
  $("hasil-cari").classList.remove("tampil");
  const el=document.getElementById(`a-${aktif}-${p.nis.replaceAll(".","-")}`);
  if(!el)return;
