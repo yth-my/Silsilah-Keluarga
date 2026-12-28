@@ -183,6 +183,16 @@ dialog#lihat-foto p{margin:10px 4px 4px;font-size:14px;line-height:1.55}
 .pilihan-usulan{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .pilihan-usulan button{border:2px solid var(--garis);background:var(--bg);color:var(--teks);border-radius:16px;padding:16px 8px;font-size:15px;font-weight:800;cursor:pointer}
 .pilihan-usulan button small{display:block;color:var(--redup);font-weight:600;margin-top:4px;font-size:12.5px}
+/* foto profil anggota */
+.avatar{float:left;width:46px;height:46px;margin:0 10px 4px 0;border-radius:50%;border:2px solid var(--gen,var(--emas));background:color-mix(in srgb,var(--gen,var(--hijau2)) 16%,var(--kartu));color:var(--gen,var(--hijau2));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;overflow:hidden;padding:0;cursor:pointer}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar.kepala-avatar{float:none;width:76px;height:76px;margin:0 auto 10px;font-size:26px;--gen:var(--g0)}
+.lencana-menunggu{font-size:10.5px;font-weight:700;color:var(--emas-tua);border:1px dashed var(--emas);border-radius:999px;padding:0 7px;margin-left:6px;vertical-align:2px}
+dialog#form-anggota input[type=file]{width:100%;min-height:46px;padding:10px 12px;border:1.5px solid var(--garis);border-radius:11px;font-size:15px;background:var(--bg);color:var(--teks)}
+#form-foto-pratinjau{width:104px;height:104px;object-fit:cover;border-radius:50%;border:3px solid var(--emas);display:none;margin:12px auto 2px}
+.mode{grid-template-columns:repeat(3,1fr)}
+.mode label{font-size:13.5px;text-align:center}
+@media(max-width:380px){.mode label{padding:9px 4px;font-size:12.5px}.avatar{width:42px;height:42px}}
 </style></head><body class="belum-pilih">
 <header><div class="ornamen" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 64 64"><g stroke="#c9a45c" stroke-width="3.4" stroke-linecap="round" fill="none"><path d="M32 52V34M32 40c-6 0-10-4-12-10M32 36c6 0 10-4 12-10M32 34V22"/></g><g fill="#e7c87e"><circle cx="32" cy="15" r="6"/><circle cx="17" cy="25" r="5.4"/><circle cx="47" cy="25" r="5.4"/><circle cx="24" cy="33" r="4.4"/><circle cx="40" cy="33" r="4.4"/></g><path d="M20 54h24" stroke="#c9a45c" stroke-width="3.4" stroke-linecap="round"/></svg></div><h1>Silsilah Keluarga</h1>
 <p>Keluarga besar Tanjungsari Timur · Subang</p></header>
@@ -210,15 +220,24 @@ dialog#lihat-foto p{margin:10px 4px 4px;font-size:14px;line-height:1.55}
 <h2 id="form-judul">Tambah Anggota</h2>
 <p class="ket" id="form-ket"></p>
 <div class="mode" id="form-mode">
-<label><input type="radio" name="mode" value="anak" checked> Tambah anak</label>
-<label><input type="radio" name="mode" value="lengkapi"> Lengkapi / ubah data ini</label>
+<label><input type="radio" name="mode" value="anak" checked> <span id="mode-anak-teks">Tambah anak</span></label>
+<label id="mode-lengkapi-wrap"><input type="radio" name="mode" value="lengkapi"> Lengkapi / ubah</label>
+<label><input type="radio" name="mode" value="foto-profil"> Foto profil</label>
 </div>
+<div id="form-data-wrap">
 <label for="form-nama">Nama</label>
 <input type="text" id="form-nama" autocomplete="off" placeholder="Nama anggota">
 <label for="form-pasangan">Menikah dengan / bin / binti (boleh kosong)</label>
 <input type="text" id="form-pasangan" autocomplete="off" placeholder="Nama pasangan / ayah">
 <label for="form-tanggal-lahir">Tanggal lahir (boleh kosong)</label>
 <input type="date" id="form-tanggal-lahir" autocomplete="off">
+</div>
+<div id="form-foto-wrap" style="display:none">
+<label for="form-foto">Foto profil <span id="form-foto-untuk"></span></label>
+<input type="file" id="form-foto" accept="image/*">
+<img id="form-foto-pratinjau" alt="Pratinjau foto profil">
+<p class="ket" style="margin-top:10px">Foto dikirim sebagai <b>usulan</b> ke folder Drive pengelola dan tab pemeriksaan. Di perangkat ini foto langsung terlihat bertanda <b>menunggu diperiksa</b>; untuk semua pengguna, foto baru tampil setelah <b>disetujui pengelola</b>. Pakai foto wajah yang jelas dan memang boleh ditampilkan publik.</p>
+</div>
 <p class="ket" style="margin-top:12px">Kirimannya masuk tab <b>Usulan Masuk</b> di spreadsheet untuk diperiksa dulu, dan tersimpan juga di perangkat ini. Belum langsung tampil untuk semua.</p>
 <p class="ket" id="form-status" aria-live="polite"></p>
 <div class="form-tombol"><button type="button" class="btn-batal" id="form-batal">Batal</button>
@@ -255,11 +274,47 @@ const dalam=nis=>nis.split(".").length-2;
 const generasi=nis=>Math.min(nis.split(".").length-1,5);
 const BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 function formatTanggal(t){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t||"");return m?`${+m[3]} ${BULAN[+m[2]-1]} ${m[1]}`:""}
+/* foto profil: yang disetujui datang dari spreadsheet lewat Apps Script;
+   usulan sendiri tersimpan di perangkat ini sambil menunggu diperiksa */
+let FOTO_PROFIL={mukhtar:{},syujai:{}};
+const KUNCI_FOTO_LOKAL="silsilah-foto-profil-lokal-v1";
+let FOTO_LOKAL={};
+try{FOTO_LOKAL=JSON.parse(localStorage.getItem(KUNCI_FOTO_LOKAL)||"{}")}catch(e){FOTO_LOKAL={}}
+function simpanFotoLokal(){try{localStorage.setItem(KUNCI_FOTO_LOKAL,JSON.stringify(FOTO_LOKAL))}catch(e){}}
+function fotoProfil(k,nis){
+ const disetujui=(FOTO_PROFIL[k]||{})[nis];
+ if(disetujui)return{src:disetujui,menunggu:false};
+ const lokal=FOTO_LOKAL[k+":"+nis];
+ return lokal?{src:lokal,menunggu:true}:null;
+}
+function avatarHTML(k,nis,nama,kelas=""){
+ const f=fotoProfil(k,nis);
+ const inisial=aman((nama||"?").replace(/^\(/,"").trim().charAt(0).toUpperCase()||"?");
+ return `<button type="button" class="avatar ${kelas}" data-avatar="${aman(k)}|${aman(nis)}" title="Foto profil ${aman(nama)}" aria-label="Foto profil ${aman(nama)}">${f?`<img src="${aman(f.src)}" alt="Foto profil ${aman(nama)}" loading="lazy">`:inisial}</button>`;
+}
+function pasangAvatar(){
+ $("isi").querySelectorAll("[data-avatar]").forEach(b=>b.onclick=()=>{
+  const[k,nis]=b.dataset.avatar.split("|");
+  const p=DATA[k].find(x=>x.nis===nis);
+  const nama=p?p.nama:INFO[k].kepala;
+  const f=fotoProfil(k,nis);
+  if(f){
+   $("lihat-foto-img").src=f.src;
+   $("lihat-foto-ket").textContent=nama+" (NIS "+nis+")"+(f.menunggu?" — menunggu diperiksa pengelola, baru terlihat di perangkat ini.":"");
+   $("lihat-foto").showModal();
+  }else{
+   /* belum ada foto: avatar membuka form foto profil anggota ini */
+   if(aktif!==k){aktif=k;tampilan=k;tampil()}
+   bukaForm(nis,"foto-profil");
+  }
+ });
+}
 function kartu(p){
  const belum=p.nama.startsWith("(");
  return `<div class="anggota g${generasi(p.nis)}" id="a-${aktif}-${p.nis.replaceAll(".","-")}" data-nis="${p.nis}" style="--dalam:${dalam(p.nis)}">
- <button type="button" class="tambah" data-tambah="${p.nis}" title="Tambah anak / lengkapi data ${aman(p.nama)}" aria-label="Tambah anak atau lengkapi data ${aman(p.nama)}">+</button>
- <span class="nis">${p.nis}</span><span class="nama${belum?" belum":""}">${aman(p.nama)}</span>${p.lokal?'<span class="lencana-lokal">di perangkat ini</span>':""}
+ <button type="button" class="tambah" data-tambah="${p.nis}" title="Tambah anak / lengkapi data / foto profil ${aman(p.nama)}" aria-label="Tambah anak, lengkapi data, atau foto profil ${aman(p.nama)}">+</button>
+ ${avatarHTML(aktif,p.nis,p.nama)}
+ <span class="nis">${p.nis}</span><span class="nama${belum?" belum":""}">${aman(p.nama)}</span>${p.lokal?'<span class="lencana-lokal">di perangkat ini</span>':""}${fotoProfil(aktif,p.nis)?.menunggu?'<span class="lencana-menunggu">foto menunggu diperiksa</span>':""}
  ${p.tanggalLahir?`<div class="pasangan">🎂 Lahir: ${formatTanggal(p.tanggalLahir)}</div>`:""}
  ${p.pasangan?`<div class="pasangan">Menikah dengan / bin / binti: ${aman(p.pasangan)}</div>`:""}</div>`;
 }
@@ -309,7 +364,9 @@ function tampil(){
    <button type="button" id="usulan-mukhtar">Silsilah H. Mukhtar<small>lihat anggota, ketuk +</small></button>
    <button type="button" id="usulan-syujai">Silsilah H. Syuja'i<small>lihat anggota, ketuk +</small></button>
    </div>
-   <p>Foto kenangan keluarga bisa ditambahkan lewat menu <b>Galeri Foto</b>.</p></section>`;
+   <p><b>Foto profil</b> tiap anggota juga lewat tombol <b>+</b> pada orangnya, lalu pilih
+   <b>Foto profil</b>. Foto masuk folder Drive pengelola untuk diperiksa dan baru tampil
+   untuk semua setelah disetujui. Foto kenangan keluarga bisa ditambahkan lewat menu <b>Galeri Foto</b>.</p></section>`;
    $("usulan-mukhtar").onclick=()=>pilihSilsilah("mukhtar");
    $("usulan-syujai").onclick=()=>pilihSilsilah("syujai");
    return;
@@ -317,17 +374,18 @@ function tampil(){
  const d=DATA[aktif],info=INFO[aktif];
  const cabang={};
  d.forEach(p=>{const k=p.nis.split(".").slice(0,2).join(".");(cabang[k]??=[]).push(p)});
- let h=`<div class="kepala"><button type="button" class="tambah" data-tambah="${info.nisKepala}" title="Tambah anak / cabang" aria-label="Tambah anak atau cabang dari kepala silsilah">+</button><div class="nama">${info.kepala}</div><div class="detail">${info.detail}</div></div>
+ let h=`<div class="kepala"><button type="button" class="tambah" data-tambah="${info.nisKepala}" title="Tambah anak / cabang / foto profil" aria-label="Tambah anak, cabang, atau foto profil kepala silsilah">+</button>${avatarHTML(aktif,info.nisKepala,info.kepala,"kepala-avatar")}<div class="nama">${info.kepala}</div><div class="detail">${info.detail}</div></div>
  ${info.asal||""}
  <p class="ringkasan">${d.length} anggota terdata dalam ${Object.keys(cabang).length} cabang keturunan</p>
  <div class="legenda" aria-label="Keterangan warna generasi"><span class="lg0">Kepala</span><span class="lg1">Generasi 1</span><span class="lg2">Generasi 2</span><span class="lg3">Generasi 3</span><span class="lg4">Generasi 4</span><span class="lg5">Generasi 5+</span></div>
- <p class="ringkasan">Ketuk tombol <b>+</b> pada anggota untuk menambah anak atau melengkapi datanya. Usulan masuk spreadsheet untuk diperiksa dulu.</p>`;
+ <p class="ringkasan">Ketuk tombol <b>+</b> pada anggota untuk menambah anak, melengkapi data, atau mengusulkan foto profil. Ketuk lingkaran inisial/foto untuk melihat atau menambahkan foto profil. Usulan diperiksa dulu sebelum tampil untuk semua.</p>`;
  for(const[k,anggota]of Object.entries(cabang)){
    const induk=anggota[0];
    h+=`<details class="cabang"><summary><span class="nis">${k}</span><span>${aman(induk.nama)}</span><span class="jumlah">${anggota.length} orang</span><span class="panah">▶</span></summary>${anggota.map(kartu).join("")}</details>`;
  }
  $("isi").innerHTML=h;
  $("isi").querySelectorAll("[data-tambah]").forEach(b=>b.onclick=()=>bukaForm(b.dataset.tambah));
+ pasangAvatar();
 }
 function pilihSilsilah(k){aktif=k;tampilan=k;tampil();perbarui(false)}
 $("menu-mukhtar").onclick=()=>pilihSilsilah("mukhtar");
@@ -485,29 +543,82 @@ function nisAnakBaru(induk){
    .map(p=>+p.nis.split(".").at(-1));
  return induk+"."+(anak.length?Math.max(...anak)+1:1);
 }
-function bukaForm(nis){
+function namaForm(){const p=DATA[aktif].find(x=>x.nis===formNIS);return p?p.nama:INFO[aktif].kepala}
+function aturModeForm(){
+ const mode=document.querySelector('input[name=mode]:checked').value;
+ const foto=mode==="foto-profil";
+ $("form-foto-wrap").style.display=foto?"":"none";
+ $("form-data-wrap").style.display=foto?"none":"";
+ $("form-foto-untuk").textContent="— "+namaForm()+" (NIS "+formNIS+")";
+ $("form-simpan").textContent=foto?"Kirim Usulan Foto":"Simpan";
+ const p=DATA[aktif].find(x=>x.nis===formNIS);
+ if(mode==="lengkapi"&&p){$("form-nama").value=p.nama.startsWith("(")?"":p.nama;$("form-pasangan").value=p.pasangan||"";$("form-tanggal-lahir").value=p.tanggalLahir||""}
+ else if(mode==="anak"){$("form-nama").value="";$("form-pasangan").value="";$("form-tanggal-lahir").value=""}
+}
+function bukaForm(nis,modeAwal="anak"){
  formNIS=nis;
  const p=DATA[aktif].find(x=>x.nis===nis);
  const kepala=!p;
- $("form-judul").textContent=kepala?"Tambah Cabang / Anak Kepala":"Tambah / Lengkapi Anggota";
- $("form-ket").textContent=kepala?`Anak baru dari kepala silsilah ${INFO[aktif].judul} akan bernomor NIS ${nisAnakBaru(nis)}.`
-   :`${p.nama} (NIS ${nis}). Tambah anaknya (NIS ${nisAnakBaru(nis)}) atau lengkapi/ubah data anggota ini.`;
- $("form-mode").style.display=kepala?"none":"grid";
- document.querySelector('input[name=mode][value=anak]').checked=true;
- $("form-nama").value="";$("form-pasangan").value="";$("form-tanggal-lahir").value="";
- $("form-anggota").showModal();$("form-nama").focus();
+ $("form-judul").textContent=kepala?"Kepala Silsilah "+INFO[aktif].judul:"Tambah / Lengkapi Anggota";
+ $("form-ket").textContent=kepala?`Tambah cabang baru (NIS ${nisAnakBaru(nis)}) atau usulkan foto profil kepala silsilah.`
+   :`${p.nama} (NIS ${nis}). Tambah anaknya (NIS ${nisAnakBaru(nis)}), lengkapi/ubah datanya, atau usulkan foto profilnya.`;
+ $("mode-lengkapi-wrap").style.display=kepala?"none":"";
+ $("mode-anak-teks").textContent=kepala?"Tambah cabang":"Tambah anak";
+ document.querySelector(`input[name=mode][value="${modeAwal}"]`).checked=true;
+ $("form-foto").value="";$("form-foto-pratinjau").style.display="none";$("form-status").textContent="";
+ aturModeForm();
+ $("form-anggota").showModal();
+ if(modeAwal==="foto-profil")$("form-foto").focus();else $("form-nama").focus();
 }
-document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>{
- const p=DATA[aktif].find(x=>x.nis===formNIS);
- if(r.value==="lengkapi"&&p){$("form-nama").value=p.nama.startsWith("(")?"":p.nama;$("form-pasangan").value=p.pasangan||"";$("form-tanggal-lahir").value=p.tanggalLahir||""}
- else{$("form-nama").value="";$("form-pasangan").value="";$("form-tanggal-lahir").value=""}
-});
+document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=aturModeForm);
+$("form-foto").onchange=async()=>{
+ const berkas=$("form-foto").files[0];if(!berkas)return;
+ try{const src=await buatFotoProfil(berkas,256);
+  const img=$("form-foto-pratinjau");img.src=src;img.style.display="block";
+ }catch(e){$("form-status").textContent="Foto tidak terbaca, coba berkas lain."}
+};
+/* potong tengah jadi persegi, kecilkan: profil rapi dan kiriman ringan */
+function buatFotoProfil(berkas,ukuran=512){
+ return new Promise((selesai,gagal)=>{
+  const url=URL.createObjectURL(berkas),img=new Image();
+  img.onload=()=>{
+   URL.revokeObjectURL(url);
+   const sisi=Math.min(img.width,img.height);
+   const kanvas=document.createElement("canvas");
+   kanvas.width=ukuran;kanvas.height=ukuran;
+   kanvas.getContext("2d").drawImage(img,(img.width-sisi)/2,(img.height-sisi)/2,sisi,sisi,0,0,ukuran,ukuran);
+   selesai(kanvas.toDataURL("image/jpeg",.78));
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);gagal(new Error("foto tidak terbaca"))};
+  img.src=url;
+ });
+}
 
 async function kirimUsulan(data){
  try{await fetch(URL_USULAN,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)});return true}catch(e){return false}
 }
 $("form-batal").onclick=()=>$("form-anggota").close();
 $("form-simpan").onclick=async()=>{
+ const modeAwal=document.querySelector('input[name=mode]:checked').value;
+ if(modeAwal==="foto-profil"){
+  const berkas=$("form-foto").files[0];
+  if(!berkas){$("form-status").textContent="Pilih fotonya dulu ya.";$("form-foto").focus();return}
+  $("form-status").textContent="Menyiapkan dan mengirim foto…";$("form-simpan").disabled=true;
+  try{
+   const src=await buatFotoProfil(berkas,512);
+   const lokal=await buatFotoProfil(berkas,256);
+   FOTO_LOKAL[aktif+":"+formNIS]=lokal;simpanFotoLokal();
+   const terkirim=await kirimUsulan({keluarga:aktif,jenis:"foto-profil",nisInduk:formNIS,nisBaru:formNIS,
+     nama:namaForm(),pasangan:"Usulan foto profil",tanggalLahir:"",
+     fotoBase64:src.split(",")[1]||"",fotoMime:"image/jpeg"});
+   $("form-simpan").disabled=false;
+   $("form-status").textContent=terkirim?"Usulan foto terkirim, menunggu diperiksa pengelola.":"Gagal mengirim; foto tersimpan di perangkat ini saja.";
+   tampil();perbarui(false);
+   document.querySelectorAll("details.cabang").forEach(d=>{if(d.querySelector("summary .nis")?.textContent===formNIS.split(".").slice(0,2).join("."))d.open=true});
+   setTimeout(()=>$("form-anggota").close(),terkirim?1100:1800);
+  }catch(e){$("form-simpan").disabled=false;$("form-status").textContent="Foto tidak terbaca, coba berkas lain."}
+  return;
+ }
  const nama=$("form-nama").value.trim(),pasangan=$("form-pasangan").value.trim(),tanggalLahir=$("form-tanggal-lahir").value;
  if(!nama){$("form-nama").focus();return}
  const mode=document.querySelector('input[name=mode]:checked').value;
@@ -546,6 +657,15 @@ async function muatDataSpreadsheet(){
   if(!j.ok||!valid(j.mukhtar)||!valid(j.syujai))throw new Error("data tidak valid");
   DATA={mukhtar:j.mukhtar.map(p=>({nis:p.nis,nama:p.nama||"(belum terdata)",pasangan:p.pasangan||""})),
         syujai:j.syujai.map(p=>({nis:p.nis,nama:p.nama||"(belum terdata)",pasangan:p.pasangan||""}))};
+  if(j.fotoProfil&&typeof j.fotoProfil==="object"){
+   for(const k of["mukhtar","syujai"]){
+    FOTO_PROFIL[k]={};
+    const m=j.fotoProfil[k];
+    if(m&&typeof m==="object")for(const[nis,url]of Object.entries(m))
+     if(/^\d+(\.\d+)*$/.test(nis)&&typeof url==="string"&&url.startsWith("https://drive.google.com/"))
+       FOTO_PROFIL[k][nis]=url;
+   }
+  }
   gabungLokal();tampil();perbarui(false);
   $("status-data").textContent="Data terbaru dari spreadsheet sudah dimuat otomatis.";
  }catch(e){

@@ -50,13 +50,31 @@ usulan ke tab **Usulan Masuk** spreadsheet *Silsilah Keluarga Github*
 otomatis; yang disetujui dipindahkan pengelola ke tab utama, lalu data web
 diperbarui — barulah tampil untuk semua.
 
+**Foto profil anggota:** tiap anggota (termasuk kepala silsilah) tampil
+dengan lingkaran inisial/foto di kartunya. Pengguna mengetuk tombol **+**
+pada orangnya lalu memilih **Foto profil** (atau mengetuk lingkaran
+inisialnya), memilih foto — foto dipotong persegi dan diperkecil otomatis
+di perangkat, lalu terkirim sebagai usulan (jenis `foto-profil`) ke
+subfolder Drive *Foto Profil* di folder Silsilah milik pengelola, tercatat
+di tab **Usulan Masuk** dan tab **Foto Profil** berstatus
+*Menunggu diperiksa*. Di perangkat pengisi foto langsung terlihat bertanda
+*foto menunggu diperiksa*. Untuk semua pengguna, foto baru tampil setelah
+pengelola mengubah **Status** di tab *Foto Profil* menjadi **Disetujui**
+(yang terbaru per anggota yang dipakai); saat disetujui file foto dibuka
+"siapa saja yang punya link bisa melihat" supaya bisa tampil di web publik,
+dan akses itu ditutup kembali bila status diubah bukan Disetujui. Karena
+tidak ada login, siapa pun bisa mengusulkan foto untuk siapa pun — itulah
+sebabnya persetujuan pengelola wajib sebelum tampil. Perlu Apps Script
+versi foto profil, di-deploy ulang sebagai versi baru (URL `/exec` tetap
+sama).
+
 **Galeri Foto:** pengguna bisa menambahkan foto kenangan (boleh lebih dari
 satu, diberi keterangan dan pilihan keluarga). Foto diperkecil otomatis,
 tersimpan di perangkat pengisi dan langsung tampil di galeri perangkat itu,
 serta dikirim sebagai usulan (jenis `foto`) untuk diperiksa pengelola.
 Batasnya jujur: foto **belum otomatis tampil bagi pengguna lain** — tampil
 untuk semua setelah disetujui dan dipasang pengelola. Agar foto usulan
-benar-benar masuk folder Drive *Galeri Silsilah - Usulan Foto* dan tercatat
+benar-benar masuk subfolder Drive *Galeri Foto* di folder Silsilah milik pengelola dan tercatat
 di tab Usulan Masuk, Apps Script penerima perlu versi galeri (jenis `foto`)
 dan di-deploy ulang sebagai versi baru (URL `/exec` tetap sama); sebelum
 itu, foto tetap aman tersimpan di perangkat pengisi saja.
