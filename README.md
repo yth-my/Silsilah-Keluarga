@@ -4,7 +4,15 @@ Silsilah keluarga besar Tanjungsari Timur, Subang, dalam bentuk halaman web
 yang rapi dibuka di HP — dan proyek Android yang siap di-build menjadi APK
 offline (build-nya nanti, atas permintaan Kang).
 
-Tampilan awal adalah **menu pilihan** — pengguna memilih dulu ingin melihat silsilah yang mana, lalu isinya tampil dengan urutan persis seperti baris pada file spreadsheet:
+Ikon website (favicon) berupa **pohon keluarga hijau-emas**, sama temanya
+dengan ikon aplikasi Android.
+
+Tampilan awal adalah **menu pilihan** dengan enam menu — **Silsilah
+H. Mukhtar**, **Silsilah H. Syuja'i**, **Cari Anggota** (nama/NIS kedua
+silsilah), **Galeri Foto**, **Asal-Usul** (keterangan leluhur kedua
+silsilah), dan **Usulan / Tambah Data** — di bawahnya sambutan
+"Temukan Sejarah Keluarga" dengan ringkasan jumlah anggota. Isi silsilah
+tampil dengan urutan persis seperti baris pada file spreadsheet:
 
 - **Silsilah H. Mukhtar** — Raitam (H. Mukhtar) bin Arsim & Hj. Hapsyah,
   89 anggota terdata (83 bernama, 6 NIS belum terdata namanya) dalam
@@ -36,9 +44,22 @@ kiri, dan latar kartu, lengkap dengan legenda warna. Tiap anggota (dan
 kepala silsilah) punya tombol **+** untuk menambah anak (NIS berikutnya
 otomatis) atau melengkapi/mengubah data yang belum terdata, termasuk
 **tanggal lahir** (boleh kosong; tampil di kartu bila diisi). Tambahan itu
-tersimpan di perangkat pengisi saja (localStorage), tidak mengubah
-spreadsheet dan tidak terlihat pengguna lain — untuk permanen bagi semua,
-perbarui spreadsheet-nya.
+tersimpan di perangkat pengisi (localStorage) **dan** terkirim sebagai
+usulan ke tab **Usulan Masuk** spreadsheet *Silsilah Keluarga Github*
+(lewat Apps Script Web app) untuk diperiksa dulu. Tab utama tidak berubah
+otomatis; yang disetujui dipindahkan pengelola ke tab utama, lalu data web
+diperbarui — barulah tampil untuk semua.
+
+**Galeri Foto:** pengguna bisa menambahkan foto kenangan (boleh lebih dari
+satu, diberi keterangan dan pilihan keluarga). Foto diperkecil otomatis,
+tersimpan di perangkat pengisi dan langsung tampil di galeri perangkat itu,
+serta dikirim sebagai usulan (jenis `foto`) untuk diperiksa pengelola.
+Batasnya jujur: foto **belum otomatis tampil bagi pengguna lain** — tampil
+untuk semua setelah disetujui dan dipasang pengelola. Agar foto usulan
+benar-benar masuk folder Drive *Galeri Silsilah - Usulan Foto* dan tercatat
+di tab Usulan Masuk, Apps Script penerima perlu versi galeri (jenis `foto`)
+dan di-deploy ulang sebagai versi baru (URL `/exec` tetap sama); sebelum
+itu, foto tetap aman tersimpan di perangkat pengisi saja.
 
 ## Versi web (GitHub Pages)
 
