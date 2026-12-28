@@ -71,10 +71,11 @@ pada orangnya lalu memilih **Foto profil** (atau mengetuk lingkaran
 inisialnya), memilih foto — foto dipotong persegi dan diperkecil otomatis
 di perangkat, lalu terkirim sebagai usulan (jenis `foto-profil`) ke
 subfolder Drive *Foto Profil* di folder Silsilah milik pengelola, tercatat
-di tab **Usulan Masuk** dan tab **Foto Profil** berstatus
+di tab **Usulan Masuk** (satu tab untuk semua usulan, lengkap dengan kolom
+ID Berkas Drive dan Link Foto) berstatus
 *Menunggu diperiksa*. Di perangkat pengisi foto langsung terlihat bertanda
 *foto menunggu diperiksa*. Untuk semua pengguna, foto baru tampil setelah
-pengelola mengubah **Status** di tab *Foto Profil* menjadi **Disetujui**
+pengelola mengubah **Status** baris foto itu di tab *Usulan Masuk* menjadi **Disetujui**
 (yang terbaru per anggota yang dipakai); saat disetujui file foto dibuka
 "siapa saja yang punya link bisa melihat" supaya bisa tampil di web publik,
 dan akses itu ditutup kembali bila status diubah bukan Disetujui. Karena
