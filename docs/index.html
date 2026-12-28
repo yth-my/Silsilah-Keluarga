@@ -174,7 +174,8 @@ dialog#form-anggota{border-radius:22px;box-shadow:var(--bayang)}
 <input type="text" id="form-pasangan" autocomplete="off" placeholder="Nama pasangan / ayah">
 <label for="form-tanggal-lahir">Tanggal lahir (boleh kosong)</label>
 <input type="date" id="form-tanggal-lahir" autocomplete="off">
-<p class="ket" style="margin-top:12px">Tersimpan di <b>perangkat ini saja</b> — tidak mengubah spreadsheet dan tidak terlihat pengguna lain. Untuk permanen bagi semua, sampaikan datanya untuk diperbarui di spreadsheet.</p>
+<p class="ket" style="margin-top:12px">Kirimannya masuk tab <b>Usulan Masuk</b> di spreadsheet untuk diperiksa dulu, dan tersimpan juga di perangkat ini. Belum langsung tampil untuk semua.</p>
+<p class="ket" id="form-status" aria-live="polite"></p>
 <div class="form-tombol"><button type="button" class="btn-batal" id="form-batal">Batal</button>
 <button type="button" class="btn-simpan" id="form-simpan">Simpan</button></div>
 </dialog>
@@ -312,8 +313,13 @@ document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>{
  if(r.value==="lengkapi"&&p){$("form-nama").value=p.nama.startsWith("(")?"":p.nama;$("form-pasangan").value=p.pasangan||"";$("form-tanggal-lahir").value=p.tanggalLahir||""}
  else{$("form-nama").value="";$("form-pasangan").value="";$("form-tanggal-lahir").value=""}
 });
+
+const URL_USULAN="https://script.google.com/macros/s/AKfycbwvDqX6k1gWdoTXwr2e6LaTCCOI9wTISTX-RV9SXeVMrSxhK5K0d_ciFhDYv6eCVTYE/exec";
+async function kirimUsulan(data){
+ try{await fetch(URL_USULAN,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)});return true}catch(e){return false}
+}
 $("form-batal").onclick=()=>$("form-anggota").close();
-$("form-simpan").onclick=()=>{
+$("form-simpan").onclick=async()=>{
  const nama=$("form-nama").value.trim(),pasangan=$("form-pasangan").value.trim(),tanggalLahir=$("form-tanggal-lahir").value;
  if(!nama){$("form-nama").focus();return}
  const mode=document.querySelector('input[name=mode]:checked').value;
@@ -327,7 +333,12 @@ $("form-simpan").onclick=()=>{
    const baru={nis:nisAnakBaru(formNIS),nama,pasangan,tanggalLahir};
    LOKAL[aktif].tambah.push(baru);DATA[aktif].push({...baru,lokal:true});DATA[aktif].sort(urutNIS);
  }
- simpanLokal();$("form-anggota").close();
+ simpanLokal();
+ const nisKirim=mode==="lengkapi"?formNIS:DATA[aktif].filter(x=>x.nama===nama).at(-1)?.nis||"";
+ $("form-status").textContent="Mengirim usulan…";$("form-simpan").disabled=true;
+ const terkirim=await kirimUsulan({keluarga:aktif,jenis:mode,nisInduk:formNIS,nisBaru:nisKirim,nama,pasangan,tanggalLahir});
+ $("form-simpan").disabled=false;$("form-status").textContent=terkirim?"Usulan terkirim, menunggu diperiksa.":"Gagal mengirim, tersimpan di perangkat ini saja.";
+ setTimeout(()=>$("form-anggota").close(),terkirim?900:1600);
  const cabangNIS=(mode==="lengkapi"?formNIS:nisAnakBaru(formNIS)).split(".").slice(0,2).join(".");
  tampil();perbarui(false);
  const el=document.querySelector(`details.cabang summary .nis`);
