@@ -23,8 +23,9 @@ dan pasangan/bin/binti bila terdata, tersusun menjorok mengikuti generasi
 dan dikelompokkan per cabang yang bisa dibuka-tutup. **Nomor HP dari
 spreadsheet tidak ditampilkan** karena repo ini publik.
 
-Layout-nya responsif dan seimbang di HP tanpa gulir menyamping, tema
-hijau-emas, mode gelap mengikuti pengaturan HP. Di bagian atas ada
+Layout-nya elegan dan responsif, seimbang di HP tanpa gulir menyamping
+(indentasi generasi dibatasi di layar sempit, judul serif, kartu berarsir
+lembut), tema hijau-emas, mode gelap mengikuti pengaturan HP. Di bagian atas ada
 pencarian nama atau NIS (mis. "Dudung" atau "7.3.4") yang mencari di
 **kedua** silsilah — mengetuk hasil pencarian berpindah menu bila perlu,
 lalu menggulir halaman ke anggota tersebut.

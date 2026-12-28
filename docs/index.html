@@ -100,6 +100,48 @@ dialog#form-anggota input[type=text]:focus,dialog#form-anggota input[type=date]:
 .btn-simpan{border:0;background:var(--hijau2);color:#fff}
 .btn-batal{border:1.5px solid var(--garis);background:none;color:var(--teks)}
 footer{text-align:center;color:var(--redup);font-size:12.5px;padding:6px 16px 26px}
+
+/* === perhalusan elegan & responsif === */
+:root{--bayang:0 10px 30px rgba(20,60,35,.12);--bayang-kecil:0 4px 14px rgba(20,60,35,.10)}
+@media(prefers-color-scheme:dark){:root{--bayang:0 10px 30px rgba(0,0,0,.45);--bayang-kecil:0 4px 14px rgba(0,0,0,.35)}}
+body{background:radial-gradient(900px 420px at 50% -120px,rgba(201,164,92,.28),transparent 60%),linear-gradient(180deg,color-mix(in srgb,var(--bg) 88%,#fff),var(--bg));min-height:100dvh}
+header{background:radial-gradient(600px 220px at 50% -60px,rgba(201,164,92,.45),transparent 65%),linear-gradient(155deg,#0d3b22,var(--hijau) 55%,var(--hijau2));border-bottom:0;box-shadow:var(--bayang);border-radius:0 0 26px 26px}
+header h1{font-family:Georgia,"Times New Roman",serif;letter-spacing:.4px;font-weight:700}
+header p{letter-spacing:.3px}
+main{width:min(860px,100%)}
+.menu{gap:clamp(8px,2.5vw,14px)}
+.menu button{border-radius:20px;box-shadow:var(--bayang-kecil);transition:transform .15s,box-shadow .15s,border-color .15s}
+.menu button:hover{transform:translateY(-2px);box-shadow:var(--bayang)}
+.menu button:active{transform:scale(.985)}
+.menu.awal button{padding:clamp(24px,7vw,38px) 8px;font-family:Georgia,"Times New Roman",serif;background:linear-gradient(170deg,var(--kartu),color-mix(in srgb,var(--emas) 12%,var(--kartu)))}
+.menu button.aktif{background:linear-gradient(155deg,var(--hijau2),var(--hijau));box-shadow:var(--bayang)}
+.pencarian{border-radius:20px;box-shadow:var(--bayang-kecil)}
+.kepala{border-radius:22px;box-shadow:var(--bayang);padding:20px 16px;background:linear-gradient(170deg,color-mix(in srgb,var(--g0) 10%,var(--kartu)),var(--kartu))}
+.kepala .nama{font-family:Georgia,"Times New Roman",serif;letter-spacing:.3px}
+.asal{border-radius:18px;box-shadow:var(--bayang-kecil)}
+.asal ol{columns:2;column-gap:28px}
+details.cabang{border-radius:20px;box-shadow:var(--bayang-kecil)}
+details.cabang>summary{flex-wrap:wrap}
+.anggota{padding-top:12px;padding-bottom:12px;padding-left:calc(14px + min(var(--dalam,0),4)*16px)}
+.anggota::before{left:calc(6px + min(var(--dalam,0),4)*16px)}
+.tambah{box-shadow:var(--bayang-kecil);transition:transform .15s}
+.tambah:hover{transform:scale(1.08)}
+dialog#form-anggota{border-radius:22px;box-shadow:var(--bayang)}
+@media(max-width:380px){
+ .menu button{font-size:14.5px;padding:12px 4px}
+ .menu.awal button{font-size:16.5px}
+ .btn-cari{min-width:62px;padding:0 10px}
+ .asal ol{columns:1}
+ .anggota{padding-left:calc(12px + min(var(--dalam,0),3)*13px)}
+ .anggota::before{left:calc(5px + min(var(--dalam,0),3)*13px)}
+ .legenda span{font-size:10.5px;padding:2px 7px}
+}
+@media(min-width:700px){
+ .menu{gap:16px}.menu.awal button{font-size:22px}
+ .anggota{padding-left:calc(18px + var(--dalam,0)*22px)}
+ .anggota::before{left:calc(8px + var(--dalam,0)*22px)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 </style></head><body class="belum-pilih">
 <header><div class="ornamen">❖ ❖ ❖</div><h1>Silsilah Keluarga</h1>
 <p>Keluarga besar Tanjungsari Timur · Subang</p></header>
