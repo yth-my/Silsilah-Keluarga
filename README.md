@@ -48,7 +48,10 @@ tersimpan di perangkat pengisi (localStorage) **dan** terkirim sebagai
 usulan ke tab **Usulan Masuk** spreadsheet *Silsilah Keluarga Github*
 (lewat Apps Script Web app) untuk diperiksa dulu. Tab utama tidak berubah
 otomatis; yang disetujui dipindahkan pengelola ke tab utama, lalu data web
-diperbarui — barulah tampil untuk semua.
+diperbarui — barulah tampil untuk semua. Begitu data resmi spreadsheet sama
+dengan perubahan lokal (nama dan pasangan), perubahan lokal itu dibersihkan
+otomatis dan tanda *di perangkat ini* hilang; tanggal lahir yang belum ada
+di spreadsheet tetap tersimpan lokal dengan tanda kecil di baris tanggalnya.
 
 **Tombol kurangi (−):** tiap anggota juga punya tombol **−** di samping
 tombol **+**, untuk berjaga-jaga salah input. Pada tambahan bertanda
