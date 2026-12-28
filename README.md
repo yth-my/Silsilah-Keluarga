@@ -50,6 +50,18 @@ usulan ke tab **Usulan Masuk** spreadsheet *Silsilah Keluarga Github*
 otomatis; yang disetujui dipindahkan pengelola ke tab utama, lalu data web
 diperbarui — barulah tampil untuk semua.
 
+**Tombol kurangi (−):** tiap anggota juga punya tombol **−** di samping
+tombol **+**, untuk berjaga-jaga salah input. Pada tambahan bertanda
+*di perangkat ini*, tombol − menghapus tambahan itu (beserta tambahan
+turunannya) dari perangkat pengisi setelah konfirmasi; usulan yang sudah
+terkirim ke spreadsheet tidak ikut terhapus. Pada anggota resmi, tombol −
+**tidak langsung menghapus data**: pengguna bisa mengirim **usulan hapus**
+dengan alasan (tercatat di tab *Usulan Masuk* bertanda `[USULAN HAPUS]`,
+menunggu diperiksa pengelola) atau membuka **koreksi data**
+(lengkapi/ubah). Bila anggota resmi punya perubahan lokal di perangkat,
+tombol − juga menawarkan menghapus perubahan itu untuk kembali ke data
+spreadsheet.
+
 **Foto profil anggota:** tiap anggota (termasuk kepala silsilah) tampil
 dengan lingkaran inisial/foto di kartunya. Pengguna mengetuk tombol **+**
 pada orangnya lalu memilih **Foto profil** (atau mengetuk lingkaran

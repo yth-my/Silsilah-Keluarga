@@ -191,6 +191,23 @@ dialog#lihat-foto p{margin:10px 4px 4px;font-size:14px;line-height:1.55}
 dialog#form-anggota input[type=file]{width:100%;min-height:46px;padding:10px 12px;border:1.5px solid var(--garis);border-radius:11px;font-size:15px;background:var(--bg);color:var(--teks)}
 #form-foto-pratinjau{width:104px;height:104px;object-fit:cover;border-radius:50%;border:3px solid var(--emas);display:none;margin:12px auto 2px}
 .mode{grid-template-columns:repeat(3,1fr)}
+/* tombol kurangi: hapus tambahan perangkat / usulan hapus-koreksi resmi */
+.aksi-anggota{float:right;display:flex;gap:6px;margin:-4px -2px 4px 8px}
+.aksi-anggota .tambah{float:none;margin:0}
+.kurangi{width:34px;height:34px;border-radius:50%;border:1.5px solid #b91c1c;background:var(--kartu);color:#b91c1c;font-size:20px;font-weight:800;line-height:1;cursor:pointer;box-shadow:var(--bayang-kecil);transition:transform .15s}
+.kurangi:hover{transform:scale(1.08)}
+.kurangi:active{background:#b91c1c;color:#fff}
+dialog#kurangi-anggota{border:1.5px solid var(--emas);border-radius:22px;background:var(--kartu);color:var(--teks);width:min(440px,calc(100vw - 28px));padding:18px;box-shadow:var(--bayang)}
+dialog#kurangi-anggota::backdrop{background:rgba(0,0,0,.45)}
+dialog#kurangi-anggota h2{margin:0 0 4px;font-size:18px}
+dialog#kurangi-anggota .ket{color:var(--redup);font-size:13px;line-height:1.55;margin:0 0 12px}
+dialog#kurangi-anggota label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}
+dialog#kurangi-anggota textarea{width:100%;min-height:76px;padding:10px 12px;border:1.5px solid var(--garis);border-radius:11px;font-size:16px;background:var(--bg);color:var(--teks);outline:none;resize:vertical;font-family:inherit}
+dialog#kurangi-anggota textarea:focus{border-color:var(--emas)}
+.btn-hapus{border:0;background:#b91c1c;color:#fff}
+.btn-koreksi{border:1.5px solid var(--emas);background:none;color:var(--teks)}
+.kurangi-tombol{display:grid;gap:8px;margin-top:16px}
+.kurangi-tombol button{min-height:46px;border-radius:11px;font-size:15px;font-weight:700;cursor:pointer;padding:8px 10px}
 .mode label{font-size:13.5px;text-align:center}
 @media(max-width:380px){.mode label{padding:9px 4px;font-size:12.5px}.avatar{width:42px;height:42px}}
 </style></head><body class="belum-pilih">
@@ -243,6 +260,21 @@ dialog#form-anggota input[type=file]{width:100%;min-height:46px;padding:10px 12p
 <div class="form-tombol"><button type="button" class="btn-batal" id="form-batal">Batal</button>
 <button type="button" class="btn-simpan" id="form-simpan">Simpan</button></div>
 </dialog>
+<dialog id="kurangi-anggota" aria-labelledby="kurangi-judul">
+<h2 id="kurangi-judul">Kurangi / Koreksi Anggota</h2>
+<p class="ket" id="kurangi-ket"></p>
+<div id="kurangi-alasan-wrap">
+<label for="kurangi-alasan">Alasan usulan hapus (boleh kosong)</label>
+<textarea id="kurangi-alasan" maxlength="300" placeholder="cth. nama ini dobel / salah input / bukan anggota keluarga ini"></textarea>
+</div>
+<p class="ket" id="kurangi-status" aria-live="polite"></p>
+<div class="kurangi-tombol">
+<button type="button" class="btn-hapus" id="kurangi-hapus">Kirim Usulan Hapus</button>
+<button type="button" class="btn-koreksi" id="kurangi-koreksi">Koreksi Data</button>
+<button type="button" class="btn-koreksi" id="kurangi-pulihkan" style="display:none">Hapus Perubahan di Perangkat Ini</button>
+<button type="button" class="btn-batal" id="kurangi-batal">Batal</button>
+</div>
+</dialog>
 <dialog id="lihat-foto" aria-label="Lihat foto"><img id="lihat-foto-img" alt="Foto keluarga"><p id="lihat-foto-ket"></p>
 <div class="form-tombol"><button type="button" class="btn-batal" id="lihat-foto-tutup">Tutup</button></div></dialog>
 <script>
@@ -254,8 +286,8 @@ try{const t=JSON.parse(localStorage.getItem(KUNCI_LOKAL)||"null");if(t)for(const
 const urutNIS=(a,b)=>{const x=a.nis.split(".").map(Number),y=b.nis.split(".").map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 function gabungLokal(){
  for(const k of["mukhtar","syujai"]){
-  DATA[k].forEach(p=>{const u=LOKAL[k].ubah[p.nis];if(u){p.nama=u.nama;p.pasangan=u.pasangan;p.tanggalLahir=u.tanggalLahir||"";p.lokal=true}});
-  LOKAL[k].tambah.forEach(p=>{if(!DATA[k].some(x=>x.nis===p.nis))DATA[k].push({...p,lokal:true})});
+  DATA[k].forEach(p=>{const u=LOKAL[k].ubah[p.nis];if(u){if(!p.asli)p.asli={nama:p.nama,pasangan:p.pasangan||"",tanggalLahir:p.tanggalLahir||""};p.nama=u.nama;p.pasangan=u.pasangan;p.tanggalLahir=u.tanggalLahir||"";p.lokal=true;p.lokalUbah=true}});
+  LOKAL[k].tambah.forEach(p=>{if(!DATA[k].some(x=>x.nis===p.nis))DATA[k].push({...p,lokal:true,lokalTambah:true})});
   DATA[k].sort(urutNIS);
  }
  $("jml-mukhtar").textContent=DATA.mukhtar.length+" anggota terdata";
@@ -312,7 +344,7 @@ function pasangAvatar(){
 function kartu(p){
  const belum=p.nama.startsWith("(");
  return `<div class="anggota g${generasi(p.nis)}" id="a-${aktif}-${p.nis.replaceAll(".","-")}" data-nis="${p.nis}" style="--dalam:${dalam(p.nis)}">
- <button type="button" class="tambah" data-tambah="${p.nis}" title="Tambah anak / lengkapi data / foto profil ${aman(p.nama)}" aria-label="Tambah anak, lengkapi data, atau foto profil ${aman(p.nama)}">+</button>
+ <span class="aksi-anggota"><button type="button" class="kurangi" data-kurangi="${p.nis}" title="${p.lokalTambah?"Hapus tambahan ini dari perangkat":"Usulkan hapus / koreksi data"} ${aman(p.nama)}" aria-label="${p.lokalTambah?"Hapus tambahan":"Usulkan hapus atau koreksi data"} ${aman(p.nama)}">−</button><button type="button" class="tambah" data-tambah="${p.nis}" title="Tambah anak / lengkapi data / foto profil ${aman(p.nama)}" aria-label="Tambah anak, lengkapi data, atau foto profil ${aman(p.nama)}">+</button></span>
  ${avatarHTML(aktif,p.nis,p.nama)}
  <span class="nis">${p.nis}</span><span class="nama${belum?" belum":""}">${aman(p.nama)}</span>${p.lokal?'<span class="lencana-lokal">di perangkat ini</span>':""}${fotoProfil(aktif,p.nis)?.menunggu?'<span class="lencana-menunggu">foto menunggu diperiksa</span>':""}
  ${p.tanggalLahir?`<div class="pasangan">🎂 Lahir: ${formatTanggal(p.tanggalLahir)}</div>`:""}
@@ -364,6 +396,7 @@ function tampil(){
    <button type="button" id="usulan-mukhtar">Silsilah H. Mukhtar<small>lihat anggota, ketuk +</small></button>
    <button type="button" id="usulan-syujai">Silsilah H. Syuja'i<small>lihat anggota, ketuk +</small></button>
    </div>
+   <p>Salah input? Tombol <b>−</b> pada tambahan bertanda <b>di perangkat ini</b> menghapusnya dari perangkat pengisi. Pada anggota resmi, tombol <b>−</b> mengirim <b>usulan hapus</b> (dengan alasan) atau membuka <b>koreksi data</b>; keduanya masuk tab <b>Usulan Masuk</b> dan diperiksa pengelola dulu — data resmi tidak langsung terhapus.</p>
    <p><b>Foto profil</b> tiap anggota juga lewat tombol <b>+</b> pada orangnya, lalu pilih
    <b>Foto profil</b>. Foto masuk folder Drive pengelola untuk diperiksa dan baru tampil
    untuk semua setelah disetujui. Foto kenangan keluarga bisa ditambahkan lewat menu <b>Galeri Foto</b>.</p></section>`;
@@ -378,13 +411,14 @@ function tampil(){
  ${info.asal||""}
  <p class="ringkasan">${d.length} anggota terdata dalam ${Object.keys(cabang).length} cabang keturunan</p>
  <div class="legenda" aria-label="Keterangan warna generasi"><span class="lg0">Kepala</span><span class="lg1">Generasi 1</span><span class="lg2">Generasi 2</span><span class="lg3">Generasi 3</span><span class="lg4">Generasi 4</span><span class="lg5">Generasi 5+</span></div>
- <p class="ringkasan">Ketuk tombol <b>+</b> pada anggota untuk menambah anak, melengkapi data, atau mengusulkan foto profil. Ketuk lingkaran inisial/foto untuk melihat atau menambahkan foto profil. Usulan diperiksa dulu sebelum tampil untuk semua.</p>`;
+ <p class="ringkasan">Ketuk tombol <b>+</b> pada anggota untuk menambah anak, melengkapi data, atau mengusulkan foto profil. Tombol <b>−</b> untuk menghapus tambahan salah di perangkat ini, atau mengusulkan hapus/koreksi anggota resmi. Ketuk lingkaran inisial/foto untuk melihat atau menambahkan foto profil. Usulan diperiksa dulu sebelum tampil untuk semua.</p>`;
  for(const[k,anggota]of Object.entries(cabang)){
    const induk=anggota[0];
    h+=`<details class="cabang"><summary><span class="nis">${k}</span><span>${aman(induk.nama)}</span><span class="jumlah">${anggota.length} orang</span><span class="panah">▶</span></summary>${anggota.map(kartu).join("")}</details>`;
  }
  $("isi").innerHTML=h;
  $("isi").querySelectorAll("[data-tambah]").forEach(b=>b.onclick=()=>bukaForm(b.dataset.tambah));
+ $("isi").querySelectorAll("[data-kurangi]").forEach(b=>b.onclick=()=>bukaKurangi(b.dataset.kurangi));
  pasangAvatar();
 }
 function pilihSilsilah(k){aktif=k;tampilan=k;tampil();perbarui(false)}
@@ -627,10 +661,11 @@ $("form-simpan").onclick=async()=>{
    LOKAL[aktif].ubah[formNIS]={nama,pasangan,tanggalLahir};
    const t=LOKAL[aktif].tambah.find(x=>x.nis===formNIS);
    if(t){t.nama=nama;t.pasangan=pasangan;t.tanggalLahir=tanggalLahir;delete LOKAL[aktif].ubah[formNIS]}
-   p.nama=nama;p.pasangan=pasangan;p.tanggalLahir=tanggalLahir;p.lokal=true;
+   if(!t&&!p.asli)p.asli={nama:p.nama,pasangan:p.pasangan||"",tanggalLahir:p.tanggalLahir||""};
+   p.nama=nama;p.pasangan=pasangan;p.tanggalLahir=tanggalLahir;p.lokal=true;if(t)p.lokalTambah=true;else p.lokalUbah=true;
  }else{
    const baru={nis:nisAnakBaru(formNIS),nama,pasangan,tanggalLahir};
-   LOKAL[aktif].tambah.push(baru);DATA[aktif].push({...baru,lokal:true});DATA[aktif].sort(urutNIS);
+   LOKAL[aktif].tambah.push(baru);DATA[aktif].push({...baru,lokal:true,lokalTambah:true});DATA[aktif].sort(urutNIS);
  }
  simpanLokal();
  const nisKirim=mode==="lengkapi"?formNIS:DATA[aktif].filter(x=>x.nama===nama).at(-1)?.nis||"";
@@ -645,6 +680,92 @@ $("form-simpan").onclick=async()=>{
  const target=mode==="lengkapi"?formNIS:DATA[aktif].filter(x=>x.nama===nama).at(-1)?.nis;
  const kartuEl=target&&document.getElementById(`a-${aktif}-${target.replaceAll(".","-")}`);
  if(kartuEl){kartuEl.classList.add("terpilih");kartuEl.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>kartuEl.classList.remove("terpilih"),2600)}
+};
+/* tombol kurangi (−):
+   - tambahan di perangkat ini: hapus langsung dari perangkat (beserta
+     tambahan turunannya), supaya salah input bisa dibatalkan sendiri.
+   - anggota resmi: TIDAK langsung terhapus; kirim usulan hapus (dengan
+     alasan) atau koreksi data ke tab Usulan Masuk untuk diperiksa.
+   Usulan hapus dikirim dengan jenis "lengkapi" + tanda [USULAN HAPUS]
+   agar Apps Script yang sudah terpasang langsung menerimanya tanpa
+   perlu deploy ulang. */
+let kurangiNIS=null;
+function turunanLokal(nis){
+ return LOKAL[aktif].tambah.filter(x=>x.nis===nis||x.nis.startsWith(nis+"."));
+}
+function bukaKurangi(nis){
+ kurangiNIS=nis;
+ const p=DATA[aktif].find(x=>x.nis===nis);if(!p)return;
+ const lokalTambah=!!p.lokalTambah;
+ const jmlTurunan=lokalTambah?turunanLokal(nis).length:0;
+ $("kurangi-judul").textContent=lokalTambah?"Hapus Tambahan":"Kurangi / Koreksi Anggota";
+ $("kurangi-ket").innerHTML=lokalTambah
+  ?`<b>${aman(p.nama)}</b> (NIS ${aman(nis)}) adalah tambahan di perangkat ini.`+
+   (jmlTurunan>1?` Menghapusnya juga menghapus <b>${jmlTurunan-1} tambahan turunannya</b> di perangkat ini.`:
+   ` Hapus tambahan ini dari perangkat ini?`)+
+   `<br>Catatan: usulan yang sudah terkirim ke spreadsheet tidak ikut terhapus; pengelola akan mengabaikannya bila tidak disetujui.`
+  :`<b>${aman(p.nama)}</b> (NIS ${aman(nis)}) adalah anggota resmi dari spreadsheet. `+
+   `Data resmi <b>tidak langsung terhapus</b>: usulan hapus atau koreksi masuk tab `+
+   `<b>Usulan Masuk</b> dan diperiksa pengelola dulu.`+
+   (p.lokalUbah?`<br>Anggota ini juga punya perubahan di perangkat ini; perubahan itu bisa dihapus untuk kembali ke data spreadsheet.`:"");
+ $("kurangi-alasan-wrap").style.display=lokalTambah?"none":"";
+ $("kurangi-alasan").value="";
+ $("kurangi-koreksi").style.display=lokalTambah?"none":"";
+ $("kurangi-pulihkan").style.display=(!lokalTambah&&p.lokalUbah)?"":"none";
+ $("kurangi-hapus").textContent=lokalTambah?"Hapus dari Perangkat Ini":"Kirim Usulan Hapus";
+ $("kurangi-hapus").disabled=false;
+ $("kurangi-status").textContent="";
+ $("kurangi-anggota").showModal();
+ if(!lokalTambah)$("kurangi-alasan").focus();
+}
+function tampilTetapTerbuka(){
+ const terbuka=[...document.querySelectorAll("details.cabang[open] summary .nis")].map(e=>e.textContent);
+ tampil();perbarui(false);
+ document.querySelectorAll("details.cabang").forEach(d=>{
+  if(terbuka.includes(d.querySelector("summary .nis")?.textContent))d.open=true;
+ });
+}
+$("kurangi-batal").onclick=()=>$("kurangi-anggota").close();
+$("kurangi-koreksi").onclick=()=>{
+ const nis=kurangiNIS;$("kurangi-anggota").close();bukaForm(nis,"lengkapi");
+};
+$("kurangi-pulihkan").onclick=()=>{
+ const p=DATA[aktif].find(x=>x.nis===kurangiNIS);if(!p)return;
+ delete LOKAL[aktif].ubah[kurangiNIS];simpanLokal();
+ if(p.asli){p.nama=p.asli.nama;p.pasangan=p.asli.pasangan;p.tanggalLahir=p.asli.tanggalLahir}
+ delete p.lokal;delete p.lokalUbah;delete p.asli;
+ $("kurangi-anggota").close();tampilTetapTerbuka();
+};
+$("kurangi-hapus").onclick=async()=>{
+ const p=DATA[aktif].find(x=>x.nis===kurangiNIS);if(!p)return;
+ if(p.lokalTambah){
+  const nis=kurangiNIS;
+  LOKAL[aktif].tambah=LOKAL[aktif].tambah.filter(x=>!(x.nis===nis||x.nis.startsWith(nis+".")));
+  for(const k of Object.keys(LOKAL[aktif].ubah))
+   if(k===nis||k.startsWith(nis+"."))delete LOKAL[aktif].ubah[k];
+  for(const k of Object.keys(FOTO_LOKAL)){
+   const[kel,n]=k.split(":");
+   if(kel===aktif&&(n===nis||n.startsWith(nis+".")))delete FOTO_LOKAL[k];
+  }
+  DATA[aktif]=DATA[aktif].filter(x=>!(x.lokalTambah&&(x.nis===nis||x.nis.startsWith(nis+"."))));
+  simpanLokal();simpanFotoLokal();
+  $("jml-mukhtar").textContent=DATA.mukhtar.length+" anggota terdata";
+  $("jml-syujai").textContent=DATA.syujai.length+" anggota terdata";
+  $("kurangi-anggota").close();tampilTetapTerbuka();
+  return;
+ }
+ const alasan=$("kurangi-alasan").value.trim();
+ $("kurangi-status").textContent="Mengirim usulan hapus…";$("kurangi-hapus").disabled=true;
+ const induk=kurangiNIS.split(".").slice(0,-1).join(".")||INFO[aktif].nisKepala;
+ const terkirim=await kirimUsulan({keluarga:aktif,jenis:"lengkapi",nisInduk:induk,nisBaru:kurangiNIS,
+  nama:"[USULAN HAPUS] "+p.nama,
+  pasangan:"Alasan: "+(alasan||"tidak disebutkan")+" | Pasangan/bin/binti sekarang: "+(p.pasangan||"-"),
+  tanggalLahir:p.tanggalLahir||""});
+ $("kurangi-hapus").disabled=false;
+ $("kurangi-status").textContent=terkirim
+  ?"Usulan hapus terkirim, menunggu diperiksa pengelola. Data resmi belum berubah."
+  :"Gagal mengirim usulan. Coba lagi saat ada jaringan.";
+ if(terkirim)setTimeout(()=>$("kurangi-anggota").close(),1600);
 };
 /* data otomatis dari spreadsheet lewat Apps Script (GET ?aksi=data).
    Spreadsheet tetap tertutup; script hanya mengembalikan NIS, nama, pasangan
